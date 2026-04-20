@@ -23,7 +23,7 @@ make
 ## Run
 
 ```sh
-mpirun -np 4 ./grmat [options]
+srun -N 4 -n 96 grmat 24 0 16 0.57 0.19 0.19 3636192443 9 65536 rmat_graph.txt 1
 ```
 
 ### Command Line Options
@@ -39,12 +39,6 @@ mpirun -np 4 ./grmat [options]
 - `output`: output file name (default: rmat_graph.txt)
 - `threads`: number of threads per MPI rank (default: 1)
 - `gather`: gather all edges to rank 0 for output (default: false)
-
-### Example
-
-```sh
-srun -N 4 -n 96 grmat 24 0 16 0.57 0.19 0.19 3636192443 9 65536 rmat_graph.txt 1
-```
 
 ## Libraries Used
 

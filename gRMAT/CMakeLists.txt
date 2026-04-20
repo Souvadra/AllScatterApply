@@ -50,6 +50,11 @@ set(MXX_BUILD_UTILS OFF CACHE BOOL "Don't build MXX utilities" FORCE)
 set(MXX_ENABLE_COVERAGE OFF CACHE BOOL "Don't enable MXX coverage" FORCE)
 set(MXX_TRAVIS OFF CACHE BOOL "Don't use MXX travis settings" FORCE)
 
+# Force-include <cstdint> for tlx/rmat (needed on GCC 13+ where uint32_t/uint64_t
+# are no longer transitively included). Applied globally so it reaches the tlx
+# subdirectory sources without modifying the submodule.
+add_compile_options(-include cstdint)
+
 # Add subdirectories for the libraries
 # Add mxx library (header-only MPI utilities)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../lib/mxx mxx)
