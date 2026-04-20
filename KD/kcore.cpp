@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
       MPI_Barrier(MPI_COMM_WORLD);
       elaspedtime;
       if(rank == 0){ 
-        std::cout << "Read input + Built CSR in " << elapsed << " seconds." << std::endl;
+        std::cout << "I/O + Partitioning + CSR Building in " << elapsed << " seconds." << std::endl;
       }
     #endif 
     #if VERBOSE
