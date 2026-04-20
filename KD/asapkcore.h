@@ -1,0 +1,346 @@
+#ifndef ASAPkcore_H
+#define ASAPkcore_H
+#include <mpi.h> //for verbose
+#include <vector>
+#include <fstream>
+#include "distgraph.h"
+#include <algorithm>
+#include <cassert>
+
+#include "common.h"
+#include "ska_sort.h"
+#include "ASAP.h"
+
+#define CROSSOVER 40
+
+template <typename uintV>
+struct KCOREPacket {
+  uintV key;    // destination vertex
+  uintV core;
+  uintV srcvtx;
+};
+
+template <typename uintV>
+class tinyhist {
+public:
+  uintV kcoremax;
+  uintV core;
+  std::vector<uintV> count;
+
+  tinyhist(uintV kcoremax) {
+    this->kcoremax = kcoremax;
+  }
+
+  void init(uintV core_est) {
+    this->core = std::min(core_est, static_cast<uintV>(kcoremax));
+    count.resize(core_est, core_est); /* this is important */
+  }
+
+  void initmidway(uintV core_est, std::vector<uintV> &currvec) {
+    this->core = std::min(core_est, static_cast<uintV>(kcoremax));
+    count.resize(core_est);
+    std::copy(currvec.begin(), currvec.end(), count.begin());
+  }
+
+  void update(uintV prv, uintV cur) {
+    uintV sidx = std::min(cur, core);
+    uintV eidx = std::min(prv, core);
+    
+    for (size_t i = sidx; i < eidx; i++) count[i]--;
+  }
+
+  uintV get_core() {
+    uintV ans = core;
+    while ((ans > 1) && (count[ans-1] < ans)) {
+      ans--;
+    }
+    core = ans;
+    count.resize(core);
+    return core;
+  }
+};
+
+/*************************  MAIN CLASS  *****************************/
+/* TODO: current implementation cannot exceed UINT32_MAX nodes */
+template <typename uintV>
+class ASAPkcore {
+  static constexpr uintV uintVmax = std::numeric_limits<uintV>::max();
+
+  struct KCOREDATA1 {
+    std::vector<uintV>*     pnodes;
+    std::vector<uintV>*     pedges;
+    std::vector<size_t>*    poffsets;
+    std::vector<uintV>*     pest;
+    // std::vector<uintV>*     pcore;
+  };
+
+  struct KCOREDATA2 {
+    std::vector<uintV>*             pnodes;
+    std::vector<uintV>*             pedges;
+    std::vector<size_t>*            poffsets;
+    std::vector<uintV>*             pest;
+    // std::vector<uintV>*             pcore;
+    std::vector<tinyhist<uintV>>*   phistv;
+  };
+
+  struct KCOREPolicy1 {
+    static int owner_pe(uintV key) {
+      const uint64_t seed = GLOBALSEED;
+      return MurmurHash64A(key, seed) % TOTAL_PE;
+    }
+    static void UponRecv(KCOREDATA1* dt, KCOREPacket<uintV> pkt) {
+      std::vector<uintV>*     pnodes    = dt->pnodes;
+      std::vector<uintV>*     pedges    = dt->pedges;
+      std::vector<size_t>*    poffsets  = dt->poffsets;
+      std::vector<uintV>*     pest      = dt->pest;
+
+      auto dstit = std::lower_bound(pnodes->begin(), pnodes->end(), pkt.key);
+      size_t dstidx = std::distance(pnodes->begin(), dstit);
+
+      size_t sidx = (*poffsets)[dstidx];
+      size_t eidx = (*poffsets)[dstidx+1];
+
+      auto srcit = std::lower_bound(pedges->begin() + sidx, pedges->begin() + eidx, pkt.srcvtx);
+      size_t srcidx = std::distance(pedges->begin(), srcit);
+      
+      (*pest)[srcidx] = pkt.core;
+    }
+  };
+
+  struct KCOREPolicy2 {
+    static int owner_pe(uintV key) {
+      const uint64_t seed = GLOBALSEED;
+      return MurmurHash64A(key, seed) % TOTAL_PE;
+    }
+    static void UponRecv(KCOREDATA2* dt, KCOREPacket<uintV> pkt) {
+      std::vector<uintV>*             pnodes    = dt->pnodes;
+      std::vector<uintV>*             pedges    = dt->pedges;
+      std::vector<size_t>*            poffsets  = dt->poffsets;
+      std::vector<uintV>*             pest      = dt->pest;
+      std::vector<tinyhist<uintV>>*   phistv    = dt->phistv;
+
+      auto dstit = std::lower_bound(pnodes->begin(), pnodes->end(), pkt.key);
+      size_t dstidx = std::distance(pnodes->begin(), dstit);
+
+      size_t sidx = (*poffsets)[dstidx];
+      size_t eidx = (*poffsets)[dstidx+1];
+
+      auto srcit = std::lower_bound(pedges->begin() + sidx, pedges->begin() + eidx, pkt.srcvtx);
+      size_t srcidx = std::distance(pedges->begin(), srcit);
+
+      /* get the prv core estimation given by src vtx */
+      uintV prvcore = (*pest)[srcidx];
+      uintV curcore = pkt.core;
+      
+      (*pest)[srcidx] = curcore;
+      (*phistv)[dstidx].update(prvcore, curcore);
+    }
+  };
+
+private: 
+  Graph<uintV, std::pair<uintV, uintV>>& G;
+
+public:
+  std::vector<uintV> kest;
+  std::vector<uintV> core;
+  uintV k;
+
+  /* Pointers to call from inside lambda objects */
+  std::vector<uintV>* pnodes;
+  std::vector<uintV>* pedges;
+  std::vector<uint64_t>* poffsets;
+  std::vector<uintV>* pest;
+  std::vector<uintV>* pcore;
+
+  ASAPkcore(Graph<uintV>& G, uintV k_): G(G), k(k_){
+    kest.resize(G.edges.size());
+    core.resize(G.n);
+
+    /* Get pointers to everything coz Actors don't like reference */
+    pnodes = &G.nodes;
+    pedges = &G.edges;
+    poffsets = &G.offsets;
+    pest = &kest;
+    pcore = &core;
+  }
+
+  uintV computeindex(size_t nodeIdx) {
+    size_t sidx = (*poffsets)[nodeIdx];
+    size_t eidx = (*poffsets)[nodeIdx +1];
+
+    uintV kproxy = std::min(k,(*pcore)[nodeIdx]);
+    
+    std::vector<uintV> count(kproxy, 0);
+
+    for (size_t i = sidx; i < eidx; i++) {
+      uintV j = std::min(kproxy, pest->at(i));
+      count[j-1]++;
+    }
+    for (size_t i = kproxy-1; i > 0; i--) count[i-1] += count[i];
+
+    size_t ans = kproxy;
+    while ((ans > 1) && (count[ans-1] < ans)) {
+      ans--;
+    }
+    return ans;
+  }
+
+  std::vector<uintV> computeindex_vector(size_t nodeIdx) {
+    size_t sidx = (*poffsets)[nodeIdx];
+    size_t eidx = (*poffsets)[nodeIdx +1];
+
+    uintV kproxy = std::min(k,(*pcore)[nodeIdx]);
+    
+    std::vector<uintV> count(kproxy, 0);
+
+    for (size_t i = sidx; i < eidx; i++) {
+      uintV j = std::min(kproxy, pest->at(i));
+      count[j-1]++;
+    }
+    for (size_t i = kproxy-1; i > 0; i--) count[i-1] += count[i];
+
+    return count;
+  }
+
+  void tinyhistvec_once(std::vector<tinyhist<uintV>>* phistv, std::vector<uint8_t> *pcorechanged) {
+    KCOREDATA2* dt = new KCOREDATA2{pnodes, pedges, poffsets, pest, phistv};
+    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2>* commobj = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2>(dt);  
+
+    /* call per iteration of the message handler */
+    hclib::finish([=]() {
+      size_t pkts_in_buffer = 0;
+      
+      commobj->selectr->start();
+      for (size_t i = 0; i < pnodes->size(); i++) {
+        uintV src = (*pnodes)[i];
+        if ((*pcorechanged)[i] != 1) continue;
+        for (size_t j = (*poffsets)[i]; j < (*poffsets)[i+1]; j++) {
+          if ((*pcore)[i] >= (*pest)[j]) continue;
+          uintV dst = (*pedges)[j];
+          KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
+          (*commobj->appbuf)[pkts_in_buffer++] = pkt;
+          if (__builtin_expect(pkts_in_buffer == SORTWINSIZE, 0)) {
+            commobj->EmptyAppBuffer(pkts_in_buffer);
+          }
+        }
+      }
+
+      /* Make sure to process the remaining elements */
+      commobj->EmptyAppBuffer(pkts_in_buffer);
+      commobj->EmptyPkt();
+    });
+
+    /* delete the message handler */
+    delete commobj;
+  }
+
+  void normalvec_once(std::vector<uint8_t> *pcorechanged) {
+    KCOREDATA1* dt = new KCOREDATA1{pnodes, pedges, poffsets, pest};
+    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1>* commobj = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1>(dt);
+
+    /* call per iteration of the message handler */
+    hclib::finish([=]() {
+      size_t pkts_in_buffer = 0;
+
+      commobj->selectr->start();
+      for (size_t i = 0; i < pnodes->size(); i++) {
+        uintV src = (*pnodes)[i];
+        if ((*pcorechanged)[i] != 1) continue;
+        for (size_t j = (*poffsets)[i]; j < (*poffsets)[i+1]; j++) {
+          if ((*pcore)[i] >= (*pest)[j]) continue;
+          uintV dst = (*pedges)[j];
+          KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
+          (*commobj->appbuf)[pkts_in_buffer++] = pkt;
+          if (__builtin_expect(pkts_in_buffer == SORTWINSIZE, 0)) {
+            commobj->EmptyAppBuffer(pkts_in_buffer);
+          }
+        }
+      }
+
+      /* Make sure to process the remaining elements */
+      commobj->EmptyAppBuffer(pkts_in_buffer);
+      commobj->EmptyPkt();
+    });
+
+    /* delete the message handler */
+    delete commobj;
+  }
+
+  int iterKCORE() {
+    /* vector of tiny histograms that'll give me my final kcore counts */
+    std::vector<tinyhist<uintV>> coreobjvec(G.n, tinyhist<uintV>(k));
+
+    /* get a pointer to that vector */
+    std::vector<tinyhist<uintV>>* phistv = &coreobjvec;
+ 
+    /* initialization */
+    for (size_t i = 0; i < pnodes->size(); i++) (*pcore)[i] = G.degrees[i];
+    for (size_t i = 0; i < pedges->size(); i++) (*pest)[i] = INT32_MAX;
+
+    /* to save communication (fine grained checking) */
+    std::vector<uint8_t> corechanged(pcore->size(), 1);
+    std::vector<uint8_t> *pcorechanged = &corechanged;
+
+    /* Variables to keep track of per iteration */
+    int iter = 0;
+    bool global_change = true;
+    bool change = true;
+
+    double total_comm_time = 0.0;
+    double total_mem_time = 0.0;
+
+    bool first_hist = true;
+
+    /* Starting the main while loop for each round of communication */
+    while(global_change){
+      if (iter <= CROSSOVER) {
+        normalvec_once(pcorechanged);
+      } else {
+        if (first_hist) {
+          for (size_t i = 0; i < pnodes->size(); i++) {
+            std::vector<uintV> curr_count = computeindex_vector(i);
+            coreobjvec[i].initmidway((*pcore)[i], curr_count);
+          }
+          first_hist = false;
+        }
+        tinyhistvec_once(phistv, pcorechanged);
+      }
+
+      /* Assume nothing will happen this round of communication */
+      change = false;
+      uint64_t num_changed = 0;
+
+      /* get the updated core estimate */
+      for (size_t i = 0; i < pnodes->size(); i++) {
+        uintV oldest = (*pcore)[i];
+        uintV newest;
+        if (iter <= CROSSOVER)
+          newest = computeindex(i);
+        else
+          newest = (*phistv)[i].get_core();
+
+        bool node_changed = newest < oldest;
+        (*pcorechanged)[i] = node_changed ? 1 : 0;
+        change |= node_changed;
+        num_changed += node_changed ? 1 : 0; 
+        (*pcore)[i] = std::min(newest, oldest);
+      }
+
+      iter++;
+      MPI_Allreduce(&change, &global_change, 1, MPI_C_BOOL, MPI_LOR, G.comm);
+    }
+
+    /* find the maximum core count */
+    uint32_t local_maxcore = 0;
+    uint32_t global_maxcore = 0;
+    for (auto& elem : core) local_maxcore = std::max(local_maxcore, elem);
+    MPI_Allreduce(&local_maxcore, &global_maxcore, 1, MPI_UINT32_T, MPI_MAX, G.comm);
+    if (CURR_PE == 0) {
+      std::cout << "max core: " << global_maxcore << std::endl;
+    }
+    return iter;
+  }
+
+};
+
+#endif

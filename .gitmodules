@@ -1,0 +1,3 @@
+[submodule "lib/mxx"]
+	path = lib/mxx
+	url = https://github.com/patflick/mxx.git

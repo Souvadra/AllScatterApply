@@ -1,0 +1,17 @@
+# Build outputs
+BFT/bft
+CC/cc
+KD/kcore
+KC/kmercount
+
+# Object files
+*.o
+*.a
+
+# Editor/IDE
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
