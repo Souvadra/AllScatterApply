@@ -1,3 +1,6 @@
 [submodule "lib/mxx"]
 	path = lib/mxx
 	url = https://github.com/patflick/mxx.git
+[submodule "lib/rmat"]
+	path = rmat
+	url = https://github.com/lorenzhs/rmat

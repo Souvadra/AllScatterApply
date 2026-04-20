@@ -1,0 +1,6 @@
+[submodule "rmat"]
+	path = rmat
+	url = https://github.com/lorenzhs/rmat
+[submodule "mxx"]
+	path = mxx
+	url = https://github.com/patflick/mxx

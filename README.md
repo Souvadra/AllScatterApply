@@ -14,17 +14,19 @@ OpenSHMEM / MPI.
 | `CC/`        | Distributed Connected Components.                             |
 | `KD/`        | Distributed k-Core Decomposition.                             |
 | `KC/`        | Distributed k-mer Counting (uses ASAP, no graphIO).           |
+| `gRMAT/`     | Graph R-MAT generator.                                        |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built
 independently.
 
 ## Submodules
 
-This repo vendors one third-party dependency as a git submodule:
+This repo vendors two third-party dependencies as git submodules:
 
-| Submodule   | Path         | Upstream                              | Used by    |
-|-------------|--------------|---------------------------------------|------------|
-| `mxx`       | `lib/mxx`    | https://github.com/patflick/mxx.git   | `graphIO/` |
+| Submodule   | Path         | Upstream                              | Used by       |
+|-------------|--------------|---------------------------------------|---------------|
+| `mxx`       | `lib/mxx`    | https://github.com/patflick/mxx.git   | `graphIO/`    |
+| `rmat`      | `lib/rmat`   | https://github.com/lorenzhs/rmat.git  | `gRMAT/`      |
 
 ```sh
 # either at clone time:
