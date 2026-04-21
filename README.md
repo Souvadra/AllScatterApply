@@ -1,8 +1,6 @@
 # AllScatterApply (ASAP)
 
-Reference implementations of distributed graph and k-mer kernels built on the
-**All-Scatter-Apply** pattern, using hclib + bale\_actor selectors over
-OpenSHMEM / MPI.
+Reference implementations of distributed-memory **All-Scatter-Apply** primitive and applications built on top of it.
 
 ## Layout
 
