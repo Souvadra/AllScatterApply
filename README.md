@@ -39,27 +39,9 @@ git submodule update --init --recursive
 
 The [HClib Actor runtime system](https://hclib-actor.cc.gatech.edu) must be installed before compiling any kernel. Follow the instructions on that site first.
 
-## Build
+## Compile and Run
 
 > **OpenSHMEM library flag:** The Makefiles link with `-lsma`, which is the library flag for Cray OpenSHMEX. For a generic OpenSHMEM installation, replace `-lsma` with `-loshmem`.
-
-Initialize the submodule (see above), then source the environment once
-(clones + builds `bale` and `hclib` into your `$HOME` on first run):
-
-```sh
-source oshem-slurm.sh
-```
-
-Build everything:
-
-```sh
-make                 # builds ASAP-BFT, ASAP-CC, ASAP-KD, ASAP-KC, MCORE
-make clean
-```
-
-Or go inside each directory and follow the instructions in application specific `README.md` files.
-
-## Run
 
 Each application has it's own `README.md` that documents its compilation and execution information. The graph kernels take a
 MatrixMarket path; ASAP-KC takes header removed fastq input.
