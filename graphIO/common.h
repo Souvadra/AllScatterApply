@@ -3,8 +3,10 @@
 
 #include <iostream>
 #include <cstdint>
+#ifdef USE_SHMEM
 #include <shmem.h>
 #include "selector.h"
+#endif
 
 typedef enum DistributeType {
   BLOCKVERTEX,

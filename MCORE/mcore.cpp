@@ -1,0 +1,84 @@
+#include <mpi.h>
+#include <omp.h>
+#include <random>
+#include <iostream>
+#include <vector>
+
+#include "mcore.h"
+#include "distgraph.h"
+
+#define TIMER 1
+#define VERBOSE 1
+
+int main(int argc, char *argv[]) {
+  int rank, nprocs;
+  MPI_Init(&argc, &argv);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
+
+  #if TIMER
+    inittime;
+    double global_elasped = 0;
+  #endif
+
+  if(argc < 2){
+    std::cout << "Usage: " << argv[0] << " <filename> <kcore_threshold (optional)>" << std::endl;
+    MPI_Finalize();
+    return -1;
+  }
+
+  // Parse optional kcore_threshold argument
+  size_t kcore_threshold = 20000; // default value
+  if(argc >= 3) {
+    kcore_threshold = std::stoi(argv[2]);
+  }
+
+  std::string filepath = argv[1];
+  std::string filename = filepath.substr(filepath.find_last_of("/\\") + 1);
+  if(rank == 0){
+    std::cout << "Commsize: " << nprocs << std::endl;
+    std::cout << "Input file: " << filename << std::endl;
+  }
+
+  #if VERBOSE
+    if(rank == 0) std::cout << "Read input + build CSR ..." << std::endl;
+  #endif
+  #if TIMER
+    MPI_Barrier(MPI_COMM_WORLD);
+    starttime;
+  #endif
+    Graph<uint32_t, std::pair<uint32_t, uint32_t>> G;
+    G.read(argv[1]);
+  #if TIMER
+    MPI_Barrier(MPI_COMM_WORLD);
+    elaspedtime;
+    if(rank == 0){
+      std::cout << "I/O + Partitioning + CSR Building in " << elapsed << " seconds." << std::endl;
+    }
+  #endif
+  #if VERBOSE
+  G.print_summary(0);
+  #endif
+
+  /***********************************************************************/
+  #if VERBOSE
+    if(rank == 0) std::cout << "MCORE" << std::endl;
+  #endif
+  #if TIMER
+    MPI_Barrier(MPI_COMM_WORLD);
+    starttime;
+  #endif
+  MCORE<uint32_t> mcore(G, (uint32_t)kcore_threshold);
+  int iterations = mcore.mpikcore();
+  #if TIMER
+    MPI_Barrier(MPI_COMM_WORLD);
+    elaspedtime;
+    if(rank == 0){
+      std::cout << "kcore ran for " << iterations << " iterations." << std::endl;
+      std::cout << "MCORE Time: " << elapsed << " seconds." << std::endl;
+    }
+  #endif
+
+  MPI_Finalize();
+  return 0;
+}
