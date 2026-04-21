@@ -1,4 +1,4 @@
-# BFT — Breadth-First Traversal
+# ASAP-BFT — Breadth-First Traversal
 
 Distributed BFT built on the ASAP pattern. Driver reads a graph, runs `ASAPBFT::iterBFT()`, and reports iteration count + timing.
 

@@ -1,4 +1,4 @@
-# KC — k-mer Counting
+# ASAP-KC — k-mer Counting
 
 Distributed k-mer counter built on the ASAP pattern. Reads fasta/q files, scatters k-mers to their owner PE via ASAP, and produces per-PE k-mer count tables.
 

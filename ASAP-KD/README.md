@@ -1,4 +1,4 @@
-# KD — k-Core Decomposition
+# ASAP-KD — k-Core Decomposition
 
 Distributed k-core decomposition built on the ASAP pattern. Driver reads a graph, runs `ASAPkcore::iterKCORE()` to a fixed point, and reports iteration count + timing.
 

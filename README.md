@@ -10,11 +10,11 @@ OpenSHMEM / MPI.
 |--------------|---------------------------------------------------------------|
 | `ASAP/`      | Core `ASAP<...>` template and `ska_sort` header.              |
 | `graphIO/`   | Parallel MatrixMarket reader + `Graph<>` CSR.                 |
-| `BFT/`       | Distributed Breadth-First Traversal.                          |
-| `CC/`        | Distributed Connected Components.                             |
-| `KD/`        | Distributed k-Core Decomposition (ASAP).                      |
+| `ASAP-BFT/`  | Distributed Breadth-First Traversal.                          |
+| `ASAP-CC/`   | Distributed Connected Components.                             |
+| `ASAP-KD/`   | Distributed k-Core Decomposition (ASAP).                      |
 | `MCORE/`     | Distributed k-Core Decomposition (MPI)                        |
-| `KC/`        | Distributed k-mer Counting (uses ASAP, no graphIO).           |
+| `ASAP-KC/`   | Distributed k-mer Counting (uses ASAP, no graphIO).           |
 | `gRMAT/`     | Graph R-MAT generator.                                        |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built
@@ -55,18 +55,18 @@ source oshem-slurm.sh
 Build everything:
 
 ```sh
-make                 # builds BFT, CC, KD, KC
+make                 # builds ASAP-BFT, ASAP-CC, ASAP-KD, ASAP-KC, MCORE
 make clean
 ```
 
 Or build a single kernel:
 
 ```sh
-make -C BFT
-make -C KC
+make -C ASAP-BFT
+make -C ASAP-KC
 ```
 
 ## Run
 
 Each kernel folder's `README.md` documents its CLI. The graph kernels take a
-MatrixMarket path; KC takes fasta/q input.
+MatrixMarket path; ASAP-KC takes fasta/q input.

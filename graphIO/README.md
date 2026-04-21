@@ -1,6 +1,6 @@
 # graphIO
 
-Distributed graph input + CSR construction. Shared by `BFT/`, `CC/`, and `KD/`.
+Distributed graph input + CSR construction. Shared by `ASAP-BFT/`, `ASAP-CC/`, `ASAP-KD/`, and `MCORE/`.
 
 ## Contents
 

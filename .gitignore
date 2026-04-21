@@ -1,8 +1,8 @@
 # Build outputs
-BFT/bft
-CC/cc
-KD/kcore
-KC/kmercount
+ASAP-BFT/bft
+ASAP-CC/cc
+ASAP-KD/kcore
+ASAP-KC/kmercount
 
 # Object files
 *.o

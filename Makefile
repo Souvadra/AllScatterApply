@@ -1,10 +1,10 @@
-SUITE = BFT CC KD KC
+SUITE = ASAP-BFT ASAP-CC ASAP-KD ASAP-KC MCORE
 
 .PHONY: all clean $(SUITE)
 
 all: $(SUITE)
 
-BFT CC KD KC:
+$(SUITE):
 	$(MAKE) -C $@
 
 clean:

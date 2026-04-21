@@ -15,4 +15,4 @@ This folder has no sources to compile. Downstream kernels include these headers 
 ASAP = -I$(ROOT)/ASAP
 ```
 
-See `BFT/`, `CC/`, `KD/`, and `KC/` for concrete instantiations.
+See `ASAP-BFT/`, `ASAP-CC/`, `ASAP-KD/`, and `ASAP-KC/` for concrete instantiations.

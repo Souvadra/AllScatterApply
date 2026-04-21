@@ -1,4 +1,4 @@
-# CC — Connected Components
+# ASAP-CC — Connected Components
 
 Distributed connected-components built on the ASAP pattern. Driver reads a graph, runs `ASAPCC::iterCC()`, and reports iteration count + timing.
 
