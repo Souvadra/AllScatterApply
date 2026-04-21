@@ -5,15 +5,6 @@
 #include <optional>
 #include "ska_sort.h"
 
-#ifndef SORTWINSIZE
-#define SORTWINSIZE          100000
-#endif
-
-#ifndef SORT
-#define SORT                 1
-#endif
-
-
 enum MailBoxType {PUT};
 
 // Detection idiom for Merge function
@@ -31,11 +22,11 @@ inline constexpr bool has_merge_v = has_merge<Policy>::value;
 
 template <typename KCT, typename KT, typename DT, 
           typename Policy, typename MsgT = KCT, typename AppBufT = KCT,
-          size_t PktVecSize = 32 > //TODO: PktVecSize == BIGKSIZE for kmer
+          size_t PktBufLen = 32, size_t AppBufLen = 100000>
 class ASAP {
 public:
   struct msgpkt {
-    MsgT keys[PktVecSize];
+    MsgT keys[PktBufLen];
     int size;
   };
 
@@ -74,7 +65,7 @@ public:
     if (appbuf_size.has_value()) {
       this->appbuf->resize(appbuf_size.value());
     } else {
-      this->appbuf->resize(SORTWINSIZE);
+      this->appbuf->resize(AppBufLen);
     }
 
     InitPkt();
@@ -115,7 +106,7 @@ public:
     bigpkt.keys[bigpkt.size] = pkt;
     bigpkt.size++;
     
-    if (bigpkt.size == PktVecSize) {
+    if (bigpkt.size == PktBufLen) {
       this->selectr->send(PUT, bigpkt, owner);
       bigpkt.size = 0;
     }

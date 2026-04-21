@@ -89,8 +89,8 @@ void kmercounter::run_kcount_complex() {
   // Build the struct that'll be the data argument for ASAP
   size_t appbufsize = APPBUFLEN + (2 * this->read_len);
   KMERDATA* dt = new KMERDATA{heavydbg};
-  ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, 16>* commobj = 
-    new ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, 16>(dt, appbufsize);
+  ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, BIGKSIZE>* commobj = 
+    new ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, BIGKSIZE>(dt, appbufsize);
 
   // Phase 1: Generate the k-mers and send them to their destination processors
   starttime = MPI_Wtime();

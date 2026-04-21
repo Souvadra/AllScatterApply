@@ -19,6 +19,19 @@ make            # produces ./cc
 make clean
 ```
 
+### Compile-time variables
+Baked into the binary via `-D` flags in the `Makefile`. Override on the command line to rebuild with different values:
+
+| Variable      | Default  | Meaning                                               |
+|---------------|----------|-------------------------------------------------------|
+| `APPBUFLEN` | `100000` | ASAP packet-batch size before flush (from `ASAP.h`).  |
+
+### Runtime variables
+
+| Arg          | Required | Default | Meaning                          |
+|--------------|----------|---------|----------------------------------|
+| `<filename>` | yes      | —       | MatrixMarket graph input path.   |
+
 ## Run
 
 ```sh

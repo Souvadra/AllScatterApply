@@ -11,7 +11,9 @@
 #include "ska_sort.h"
 #include "ASAP.h"
 
+#ifndef CROSSOVER
 #define CROSSOVER 40
+#endif
 
 template <typename uintV>
 struct KCOREPacket {
@@ -219,7 +221,7 @@ public:
           uintV dst = (*pedges)[j];
           KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
           (*commobj->appbuf)[pkts_in_buffer++] = pkt;
-          if (__builtin_expect(pkts_in_buffer == SORTWINSIZE, 0)) {
+          if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
             commobj->EmptyAppBuffer(pkts_in_buffer);
           }
         }
@@ -251,7 +253,7 @@ public:
           uintV dst = (*pedges)[j];
           KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
           (*commobj->appbuf)[pkts_in_buffer++] = pkt;
-          if (__builtin_expect(pkts_in_buffer == SORTWINSIZE, 0)) {
+          if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
             commobj->EmptyAppBuffer(pkts_in_buffer);
           }
         }

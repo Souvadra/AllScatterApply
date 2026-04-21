@@ -138,7 +138,7 @@ public:
                         for (size_t j = (*poffsets)[i]; j < (*poffsets)[i+1]; j++) {
                             BFTPacket<uintV> pkt{(*pedges)[j], curr_BFTid, currlvl};
                             (*commobj->appbuf)[pkts_in_buffer++] = pkt;
-                            if (__builtin_expect(pkts_in_buffer == SORTWINSIZE, 0)) {
+                            if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
                                 commobj->EmptyAppBuffer(pkts_in_buffer);
                             }
                         }
