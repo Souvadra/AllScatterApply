@@ -60,7 +60,7 @@ public:
     this->pktbuf = new std::vector<msgpkt>();
     this->selectr = new msghandler(dt);
     this->pktbuf->resize(TOTAL_PE);
-    
+
     if (appbuf_size.has_value()) {
       this->appbuf->resize(appbuf_size.value());
     } else {

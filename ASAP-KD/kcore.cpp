@@ -70,7 +70,11 @@ int main(int argc, char *argv[]) {
   
     /***********************************************************************/
     #if VERBOSE
-      if(rank == 0) std::cout << "ASAP kcore" << std::endl;
+      if(rank == 0) {
+        std::cout << "ASAP kcore" << std::endl;
+        std::cout << "AppBuf Length : " << APPBUFLEN << std::endl;
+        std::cout << "PktBuf Length : " << PKTBUFLEN << std::endl;
+      }
     #endif
     #if TIMER
       MPI_Barrier(MPI_COMM_WORLD);
