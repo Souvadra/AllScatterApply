@@ -82,7 +82,7 @@ public:
     std::vector<uintV>* pnxtid;
     std::vector<uintV>* pnodes;
     std::vector<uintV>* pedges;
-    std::vector<uint64_t>* poffsets;
+    std::vector<size_t>* poffsets;
     std::vector<uintV>* plvl;
     std::vector<uintV>* pnxtlvl;
 
@@ -138,7 +138,6 @@ public:
                 size_t pkts_in_buffer = 0;
 
                 commobj->selectr->start();
-                uint64_t num_msg = 0;
                 for (size_t i = 0; i < pid->size(); i++) {
                     uintV curr_BFTid = (*pid)[i];
                     uintV prv_BFTid = (*pprvid)[i];

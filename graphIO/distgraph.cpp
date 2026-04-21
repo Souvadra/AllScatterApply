@@ -44,17 +44,17 @@ void Graph<uintV, tuple_type>::build_csr() {
     uintV prev_node = std::get<0>(this->coo.front());
     
     this->nodes.emplace_back(prev_node);
-    this->offsets.emplace_back(static_cast<uint64_t>(0));
+    this->offsets.emplace_back(static_cast<size_t>(0));
     for (size_t j = 0; j < this->m; j++) {
         const auto& [node, nbr] = this->coo[j];
         this->edges.emplace_back(nbr);
         if (node != prev_node) {
             this->nodes.emplace_back(node);
-            this->offsets.emplace_back(static_cast<uint64_t>(j));
+            this->offsets.emplace_back(static_cast<size_t>(j));
             prev_node = node;
         }
     }
-    this->offsets.emplace_back(static_cast<uint64_t>(this->m));
+    this->offsets.emplace_back(static_cast<size_t>(this->m));
 
     this->nodes.shrink_to_fit();
     this->offsets.shrink_to_fit();

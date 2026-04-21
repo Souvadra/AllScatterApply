@@ -158,7 +158,7 @@ public:
   /* Pointers to call from inside lambda objects */
   std::vector<uintV>* pnodes;
   std::vector<uintV>* pedges;
-  std::vector<uint64_t>* poffsets;
+  std::vector<size_t>* poffsets;
   std::vector<uintV>* pest;
   std::vector<uintV>* pcore;
 
@@ -287,7 +287,7 @@ public:
  
     /* initialization */
     for (size_t i = 0; i < pnodes->size(); i++) (*pcore)[i] = G.degrees[i];
-    for (size_t i = 0; i < pedges->size(); i++) (*pest)[i] = INT32_MAX;
+    for (size_t i = 0; i < pedges->size(); i++) (*pest)[i] = uintVmax;
 
     /* to save communication (fine grained checking) */
     std::vector<uint8_t> corechanged(pcore->size(), 1);
@@ -343,10 +343,18 @@ public:
     }
 
     /* find the maximum core count */
-    uint32_t local_maxcore = 0;
-    uint32_t global_maxcore = 0;
+    uintV local_maxcore = 0;
+    uintV global_maxcore = 0;
     for (auto& elem : core) local_maxcore = std::max(local_maxcore, elem);
-    MPI_Allreduce(&local_maxcore, &global_maxcore, 1, MPI_UINT32_T, MPI_MAX, G.comm);
+
+    MPI_Datatype mpi_uintV;
+    if      constexpr (std::is_same_v<uintV, uint8_t>)  mpi_uintV = MPI_UINT8_T;
+    else if constexpr (std::is_same_v<uintV, uint16_t>) mpi_uintV = MPI_UINT16_T;
+    else if constexpr (std::is_same_v<uintV, uint32_t>) mpi_uintV = MPI_UINT32_T;
+    else if constexpr (std::is_same_v<uintV, uint64_t>) mpi_uintV = MPI_UINT64_T;
+    else static_assert(sizeof(uintV) == 0, "unsupported uintV type for MPI reduce");
+
+    MPI_Allreduce(&local_maxcore, &global_maxcore, 1, mpi_uintV, MPI_MAX, G.comm);
     if (CURR_PE == 0) {
       std::cout << "max core: " << global_maxcore << std::endl;
     }

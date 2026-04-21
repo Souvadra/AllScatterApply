@@ -111,11 +111,11 @@ public:
     }
   }
 
-  void EmptyAppBuffer(uint64_t &appbuf_size) {
+  void EmptyAppBuffer(size_t &appbuf_size) {
     if (appbuf_size == 0) return;
     
     if constexpr (!has_merge_v<Policy>){
-      for (uint64_t i = 0; i < appbuf_size; i++) {
+      for (size_t i = 0; i < appbuf_size; i++) {
         Add2PktBuffer((*appbuf)[i]);
       }
     } else if constexpr (std::is_same_v<AppBufT, KCT>) {
@@ -123,7 +123,7 @@ public:
                [](const KCT &a) { return a.key; });
       
       KCT curr = (*appbuf)[0];
-      for (uint64_t i = 1; i < appbuf_size; i++) {
+      for (size_t i = 1; i < appbuf_size; i++) {
         KCT nxt = (*appbuf)[i];
         if (!Policy::Merge(curr, nxt)) {
           Add2PktBuffer(curr);
@@ -135,7 +135,7 @@ public:
       ska_sort(appbuf->begin(), appbuf->begin() + appbuf_size);
       
       KCT curr{(*appbuf)[0], 1};
-      for (uint64_t i = 1; i < appbuf_size; i++) {
+      for (size_t i = 1; i < appbuf_size; i++) {
         KCT nxt{(*appbuf)[i], 1};
         if (!Policy::Merge(curr, nxt)) {
           Add2PktBuffer(curr);

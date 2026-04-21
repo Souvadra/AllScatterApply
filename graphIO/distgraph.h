@@ -23,7 +23,7 @@ public:
     size_t n, glob_n; /* local nverts, total nverts */
     std::vector<uintV> nodes;  
     std::vector<uintV> degrees; 
-    std::vector<uint64_t> offsets; 
+    std::vector<size_t> offsets; 
     std::vector<uintV> edges; 
 
     Graph();
