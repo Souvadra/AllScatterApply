@@ -19,7 +19,6 @@
 #define CURR_PE shmem_my_pe()
 #define TOTAL_PE shmem_n_pes()
 
-#define CHUNKSIZE 8 /* 512 bit registers store 8x 64 bit integers */
 //-----------------------------
 
 // Make certain variables compile time !! 
@@ -31,41 +30,29 @@
 #define MIN_KMER_COUNT              0
 #endif 
 
-#ifndef READLEN
-#define READLEN                     150 
-#endif
-
 #ifndef KMERLEN
 #define KMERLEN                     31
 #endif
 
-#ifndef BIGKSIZE
-#define BIGKSIZE                    16
+#ifndef PKTBUFLEN
+#define PKTBUFLEN                   32
 #endif
 
-#ifndef KCOUNT_BUCKET_SIZE
-#define KCOUNT_BUCKET_SIZE          10000
+#ifndef APPBUFLEN
+#define APPBUFLEN                   100000
 #endif
-
-#define MINIMIZERLEN                9
-#define MINCONTIGLEN                10000
 // -------------------------------------
 
+#define BIGKSIZE (PKTBUFLEN/2)
 #define MAX_KMER_SIZE 64
 #define KMER_T_MAX UINT64_MAX
 
 #define KMER_MASK (((~0UL)) >> (64 - (2*KMERLEN)))
-#define MINIMIZER_MASK (((~0UL)) >> (64 - (2*MINIMIZERLEN)))
 
 #define INIT_DBG_SIZE 1000000
 
 typedef uint64_t kmer_t;
 typedef uint64_t count_t;
-
-typedef struct read_seq { 
-    char read_data[READLEN]; 
-    int read_data_size = 0;
-} read_pair;
 
 inline uint8_t char2base(const char s) {
     static const uint8_t base_map[256] = {

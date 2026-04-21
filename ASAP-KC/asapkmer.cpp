@@ -87,7 +87,7 @@ void kmercounter::run_kcount_complex() {
   double starttime, endtime, localtime, globaltime;
 
   // Build the struct that'll be the data argument for ASAP
-  size_t appbufsize = KCOUNT_BUCKET_SIZE + (2 * this->read_len);
+  size_t appbufsize = APPBUFLEN + (2 * this->read_len);
   KMERDATA* dt = new KMERDATA{heavydbg};
   ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, 16>* commobj = 
     new ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, 16>(dt, appbufsize);
@@ -132,7 +132,7 @@ void kmercounter::run_kcount_simple() {
   double starttime, endtime, localtime, globaltime;
 
   // Build the struct that'll be the data argument for ASAP
-  size_t appbufsize = KCOUNT_BUCKET_SIZE + (2 * this->read_len);
+  size_t appbufsize = APPBUFLEN + (2 * this->read_len);
   sKMERDATA* dt = new sKMERDATA{kmervec};
   ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, kmer_t, kmer_t>* commobj = 
     new ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, kmer_t, kmer_t>(dt, appbufsize);

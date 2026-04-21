@@ -4,7 +4,15 @@ include $(HCLIB_ROOT)/../modules/bale_actor/inc/hclib_bale_actor.post.mak
 
 CXX ?= CC
 BALE_FLAGS ?= -DUSE_SHMEM=1
-CXXFLAGS = -std=c++17 -O3 -march=native $(BALE_FLAGS) $(HCLIB_CFLAGS) -DNDEBUG
+
+# Compile-time configuration
+KMERLEN        ?= 31
+PKTBUFLEN      ?= 32
+APPBUFLEN      ?= 100000
+
+KMER_DEFS = -DKMERLEN=$(KMERLEN) -DPKTBUFLEN=$(PKTBUFLEN) -DAPPBUFLEN=$(APPBUFLEN)
+
+CXXFLAGS = -std=c++17 -O3 -march=native $(BALE_FLAGS) $(HCLIB_CFLAGS) $(KMER_DEFS) -DNDEBUG
 LIBS = $(HCLIB_LDFLAGS) $(HCLIB_LDLIBS) -lspmat -lconvey -lexstack -llibgetput -lhclib_bale_actor -lm -lmpi -lsma
 
 ROOT = ..

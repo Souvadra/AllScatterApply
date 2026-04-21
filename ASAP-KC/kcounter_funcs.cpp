@@ -78,7 +78,7 @@ void kmercounter::read_till_buf_max(uint64_t &read_idx,
 
   std::vector<uint8_t> base_vec(this->read_len);
 
-  while (kmers_in_buffer <= (KCOUNT_BUCKET_SIZE - this->read_len)) {
+  while (kmers_in_buffer <= (APPBUFLEN - this->read_len)) {
     // check for N characters and send the read to get_kmers function
     // then process the read and dump in the kmer_send_buf
     left_idx = 0;

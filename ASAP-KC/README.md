@@ -43,5 +43,5 @@ make clean
 See `utils/parser.hpp` for the full CLI. Typical invocation:
 
 ```sh
-srun -N <NODES> -n <RANKS> ./kmercount -f <reads.fq> -r <read_len> [-c <0|1>]
+srun -N <NODES> -n <RANKS> ./kmercount -f <reads.txt> -r <read_len> [-c <0|1>]
 ```

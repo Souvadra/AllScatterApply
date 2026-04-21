@@ -23,7 +23,7 @@ class arg_parser {
 public:
   // arguments of the program
   std::string     file_name = "0";
-  int             read_len = READLEN;
+  int             read_len = 0;
   int             complex_mode = 0;
 
   // description of al supported options
@@ -69,22 +69,24 @@ inline void arg_parser::print_usage() {
   std::cout << "required program parameters:" << std::endl;
   std::cout << "-h, --help\t" << "Print this help and exit" << std::endl;
   std::cout << "-f, --file1\t" << "file name" << std::endl;
-  std::cout << "-r, --readlen\t" << "input read length (default: " << READLEN << ")" << std::endl;
-  std::cout << "-c, --complex\t" << "routing mode: 1=always heavy, 0=always normal (default: 0)" << std::endl;
+  std::cout << "-r, --readlen\t" << "input read length (required)" << std::endl;
+  std::cout << "-c, --complex\t" << "mode: 1=use merge, 0= don't use merge (default: 0)" << std::endl;
 }
 
 inline void arg_parser::arg_parser_sanity_check() { 
   // Must provide file name
   assert(this->file_name != "0");
+  // Must provide valid read length
+  assert(this->read_len > 0);
 }
 
 inline void arg_parser::print_params() {
-  std::cout << "File Name : " << this->file_name << std::endl; 
-  std::cout << "Read Length : " << this->read_len << std::endl;
-  std::cout << "k-mer Length : " << KMERLEN << std::endl;
-  std::cout << "C3 Length : " << KCOUNT_BUCKET_SIZE << std::endl;
-  std::cout << "C2 Length : " << BIGKSIZE * 2 << std::endl;
-  std::cout << "Complex Mode : " << this->complex_mode << std::endl;
+  std::cout << "File Name :     " << this->file_name << std::endl; 
+  std::cout << "Read Length :   " << this->read_len << std::endl;
+  std::cout << "k-mer Length :  " << KMERLEN << std::endl;
+  std::cout << "AppBuf Length : " << APPBUFLEN << std::endl;
+  std::cout << "PktBuf Length : " << PKTBUFLEN << std::endl;
+  std::cout << "Mode :          " << this->complex_mode << std::endl;
   // std::cout << "minimizer_length = " << MINIMIZERLEN << std::endl;
   // std::cout << "maximum kmer count = " << MAX_KMER_COUNT << std::endl; 
   // std::cout << "min kmer count = " << MIN_KMER_COUNT << std::endl;
