@@ -10,6 +10,16 @@
 #include "asapbft.h"
 #include "distgraph.h"
 
+#ifndef UINTV_WIDTH
+#define UINTV_WIDTH 32
+#endif
+#if UINTV_WIDTH == 64
+  using uintV = uint64_t;
+#elif UINTV_WIDTH == 32
+  using uintV = uint32_t;
+#else
+  #error "UINTV_WIDTH must be 32 or 64"
+#endif
 
 #define TIMER 1
 #define VERBOSE 1
@@ -49,7 +59,7 @@ int main(int argc, char *argv[]) {
       MPI_Barrier(MPI_COMM_WORLD);
       starttime;
     #endif
-      Graph<uint32_t, std::pair<uint32_t, uint32_t>> G;
+      Graph<uintV, std::pair<uintV, uintV>> G;
       G.read(argv[1]);
     #if TIMER
       MPI_Barrier(MPI_COMM_WORLD);
@@ -74,7 +84,7 @@ int main(int argc, char *argv[]) {
       MPI_Barrier(MPI_COMM_WORLD);
       starttime;
     #endif 
-    ASAPBFT<uint32_t>  asapbft(G);
+    ASAPBFT<uintV>  asapbft(G);
     int iteractor = asapbft.iterBFT();
     #if TIMER
       MPI_Barrier(MPI_COMM_WORLD);

@@ -1,5 +1,11 @@
 CXX ?= CC
-CXXFLAGS = -std=c++17 -O3 -march=native -DNDEBUG
+
+# Compile-time configuration
+UINTV_WIDTH ?= 32
+
+MCORE_DEFS = -DUINTV_WIDTH=$(UINTV_WIDTH)
+
+CXXFLAGS = -std=c++17 -O3 -march=native $(MCORE_DEFS) -DNDEBUG
 
 ROOT    = ..
 MXX     = -I$(ROOT)/lib/mxx/include -I$(ROOT)/lib/mxx/ext

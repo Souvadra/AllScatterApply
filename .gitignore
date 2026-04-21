@@ -3,6 +3,7 @@ ASAP-BFT/bft
 ASAP-CC/cc
 ASAP-KD/kcore
 ASAP-KC/kmercount
+MCORE/mcore
 
 # Object files
 *.o

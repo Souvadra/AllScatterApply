@@ -8,8 +8,9 @@ BALE_FLAGS ?= -DUSE_SHMEM=1
 # Compile-time configuration
 APPBUFLEN    ?= 100000
 PKTBUFLEN    ?= 32
+UINTV_WIDTH  ?= 32
 
-BFT_DEFS = -DAPPBUFLEN=$(APPBUFLEN) -DPKTBUFLEN=$(PKTBUFLEN)
+BFT_DEFS = -DAPPBUFLEN=$(APPBUFLEN) -DPKTBUFLEN=$(PKTBUFLEN) -DUINTV_WIDTH=$(UINTV_WIDTH)
 
 CXXFLAGS = -std=c++17 -O3 -march=native $(BALE_FLAGS) $(HCLIB_CFLAGS) $(BFT_DEFS) -DNDEBUG
 LIBS = $(HCLIB_LDFLAGS) $(HCLIB_LDLIBS) -lspmat -lconvey -lexstack -llibgetput -lhclib_bale_actor -lm -lmpi -lsma
