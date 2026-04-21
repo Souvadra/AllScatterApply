@@ -24,7 +24,8 @@ Baked into the binary via `-D` flags in the `Makefile`. Override on the command 
 
 | Variable      | Default  | Meaning                                               |
 |---------------|----------|-------------------------------------------------------|
-| `APPBUFLEN` | `100000` | ASAP packet-batch size before flush (from `ASAP.h`).  |
+| `PKTBUFLEN` | `32`     | ASAP Packet buffer length                               |
+| `APPBUFLEN` | `100000` | ASAP Application buffer length                          |
 
 ### Runtime variables
 

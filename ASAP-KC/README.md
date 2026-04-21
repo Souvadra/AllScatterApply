@@ -35,8 +35,8 @@ These are baked into the binary via `-D` flags in the `Makefile`. Override on th
 | Variable    | Default  | Meaning                                            |
 |-------------|----------|----------------------------------------------------|
 | `KMERLEN`   | `31`     | k-mer length.                                      |
-| `PKTBUFLEN` | `32`     | Packet buffer length                               |
-| `APPBUFLEN` | `100000` | Application buffer length                          |
+| `PKTBUFLEN` | `32`     | ASAP Packet buffer length                          |
+| `APPBUFLEN` | `100000` | ASAP Application buffer length                     |
 
 
 ### Runtime variables

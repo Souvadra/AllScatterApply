@@ -34,15 +34,16 @@ Baked into the binary via `-D` flags in the `Makefile`. Override on the command 
 
 | Variable      | Default  | Meaning                                                                          |
 |---------------|----------|----------------------------------------------------------------------------------|
-| `APPBUFLEN` | `100000` | ASAP packet-batch size before flush (from `ASAP.h`).                             |
-| `CROSSOVER`   | `40`     | Iteration at which `iterKCORE` switches from the normal path to `tinyhist` path. |
+| `PKTBUFLEN`   | `32`     | ASAP Packet buffer length                                                        |
+| `APPBUFLEN`   | `100000` | ASAP Application buffer length                                                   |
+| `CROSSOVER`   | `40`     | Iteration at which crossover between two strategies happens                      |
 
 ### Runtime variables
 
 | Arg                  | Required | Default | Meaning                                                                       |
 |----------------------|----------|---------|-------------------------------------------------------------------------------|
 | `<filename>`         | yes      | —       | MatrixMarket graph input path.                                                |
-| `<kcore_threshold>`  | no       | `20000` | Cap on per-vertex histogram size inside `computeindex` / `tinyhist::init`.    |
+| `<kcore_threshold>`  | no       | `20000` | maximum k-core value user wants to decompose the graph with.                  |
 
 ## Run
 
