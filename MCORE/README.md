@@ -1,36 +1,31 @@
-# KD — k-Core Decomposition
+# MCORE — k-Core Decomposition (plain MPI)
 
-Distributed k-core decomposition built on the ASAP pattern. Driver reads a graph, runs `ASAPkcore::iterKCORE()` to a fixed point, and reports iteration count + timing.
+Distributed k-core decomposition using MPI collectives, BSP counterpart to `ASAP-KD/`. Driver reads a graph, runs `MCORE::mpikcore()`, and reports iteration count + timing.
 
 ## Contents
 
-- `kcore.cpp`
-- `asapkcore.h`
+- `mcore.cpp`
+- `mcore.h`
+- `corehelper.h`
 
 ## Dependencies
 
-- `../ASAP/` — `ASAP.h`, `ska_sort.h`.
 - `../graphIO/` — `distgraph.{h,cpp}`, `distreader.{h,cpp}`, `common.h`, `suffixsum.h`.
+- `../ASAP/ska_sort.h`.
 - `../lib/mxx/` (via graphIO).
-- hclib + bale\_actor, OpenSHMEM, MPI.
 
 ## Build
 
-From the repo root, source the environment once:
-
 ```sh
-source ../oshem-slurm.sh
-```
-
-Then from this folder:
-
-```sh
-make            # produces ./kcore
+make            # produces ./mcore
 make clean
 ```
 
 ## Run
 
 ```sh
-srun -N <NODES> -n <RANKS> ./kcore <path/to/graph.mtx> [kcore_threshold]
+srun -N <NODES> -n <RANKS> ./mcore <path/to/graph.mtx> [kcore_threshold]
 ```
+
+`kcore_threshold` caps the maximum k-core value during decomposition (default 20000). 
+The vertex type is `uint32_t`, so the graph must fit in `UINT32_MAX` nodes.

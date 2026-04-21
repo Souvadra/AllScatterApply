@@ -9,10 +9,11 @@ OpenSHMEM / MPI.
 | Folder       | Contents                                                      |
 |--------------|---------------------------------------------------------------|
 | `ASAP/`      | Core `ASAP<...>` template and `ska_sort` header.              |
-| `graphIO/`   | Parallel MatrixMarket reader + `Graph<>` CSR (shared by BFT / CC / KD). |
+| `graphIO/`   | Parallel MatrixMarket reader + `Graph<>` CSR.                 |
 | `BFT/`       | Distributed Breadth-First Traversal.                          |
 | `CC/`        | Distributed Connected Components.                             |
-| `KD/`        | Distributed k-Core Decomposition.                             |
+| `KD/`        | Distributed k-Core Decomposition (ASAP).                      |
+| `MCORE/`     | Distributed k-Core Decomposition (MPI)                        |
 | `KC/`        | Distributed k-mer Counting (uses ASAP, no graphIO).           |
 | `gRMAT/`     | Graph R-MAT generator.                                        |
 
