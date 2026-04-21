@@ -88,14 +88,13 @@ void kmercounter::run_kcount_complex() {
 
   hclib::finish([=]() {
     bool done_parsing = false;
-    uint64_t kmers_in_buffer = 0;
+    size_t kmers_in_buffer = 0;
     uint64_t read_idx = 0;
 
     commobj->selectr->start();
     while (!done_parsing) {
       read_till_buf_max(read_idx, commobj->appbuf, done_parsing, kmers_in_buffer);
       commobj->EmptyAppBuffer(kmers_in_buffer);
-      // kmers_in_buffer = 0;
     }
     commobj->EmptyPkt();
   });
@@ -133,14 +132,13 @@ void kmercounter::run_kcount_simple() {
 
   hclib::finish([=]() {
     bool done_parsing = false;
-    uint64_t kmers_in_buffer = 0;
+    size_t kmers_in_buffer = 0;
     uint64_t read_idx = 0;
 
     commobj->selectr->start();
     while (!done_parsing) {
       read_till_buf_max(read_idx, commobj->appbuf, done_parsing, kmers_in_buffer);
       commobj->EmptyAppBuffer(kmers_in_buffer);
-      // kmers_in_buffer = 0;
     }
     commobj->EmptyPkt();
   });

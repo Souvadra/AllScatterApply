@@ -38,7 +38,7 @@ kmer_t inline update_kmer_fast(kmer_t kmer, uint8_t s) {
 }
 
 void kmercounter::get_kmers(std::vector<kmer_t> *send_buf, 
-  const uint8_t* read, int readlen, uint64_t &kmers_in_buffer) {
+  const uint8_t* read, int readlen, size_t &kmers_in_buffer) {
 /*
  * Updates the kmer_send_buf with kmers extracted from the read and 
  * returns the number of kmers extracted.
@@ -67,7 +67,7 @@ void kmercounter::get_kmers(std::vector<kmer_t> *send_buf,
 }
 
 void kmercounter::read_till_buf_max(uint64_t &read_idx, 
-  std::vector<kmer_t> *kmer_send_buf, bool &done_parsing, uint64_t &kmers_in_buffer) {
+  std::vector<kmer_t> *kmer_send_buf, bool &done_parsing, size_t &kmers_in_buffer) {
 /*
  * Parse the read_vector and put the kmers into the kcount_buffer 
  * till either (1.) the max buffer size will exceed after adding kmers 
