@@ -45,7 +45,7 @@ These are baked into the binary via `-D` flags in the `Makefile`. Override on th
 |---------------------|----------|---------|-----------------------------------------------------|
 | `-f, --file`        | yes      | —       | Input file (header-stripped `.txt`, see **Input**). |
 | `-r, --readlen`     | yes      | —       | Read length of each record in the input file.       |
-| `-c, --complex`     | no       | `0`     | `1` = use merge(), `0` = skip merge().              |
+| `-c, --mode`        | no       | `0`     | `1` = use merge(), `0` = skip merge().              |
 | `-h, --help`        | no       | —       | Print usage and exit.                               |
 
 ## Run
