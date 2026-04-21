@@ -23,11 +23,6 @@
 #define PKTBUFLEN 32
 #endif
 
-/*
- * APPBUFLEN=100000, PKTBUFLEN=32 are default values in ASAP.h class.
- * No need to specify them in ASAP instantiation unless for default values
- */
-
 template <typename uintV>
 struct KCOREPacket {
   uintV key;    // destination vertex
@@ -219,7 +214,8 @@ public:
 
   void tinyhistvec_once(std::vector<tinyhist<uintV>>* phistv, std::vector<uint8_t> *pcorechanged) {
     KCOREDATA2* dt = new KCOREDATA2{pnodes, pedges, poffsets, pest, phistv};
-    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2>* commobj = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2>(dt);  
+    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2, PKTBUFLEN, APPBUFLEN>* commobj 
+      = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2, PKTBUFLEN, APPBUFLEN>(dt);  
 
     /* call per iteration of the message handler */
     hclib::finish([=]() {
@@ -251,7 +247,8 @@ public:
 
   void normalvec_once(std::vector<uint8_t> *pcorechanged) {
     KCOREDATA1* dt = new KCOREDATA1{pnodes, pedges, poffsets, pest};
-    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1>* commobj = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1>(dt);
+    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1, PKTBUFLEN, APPBUFLEN>* commobj 
+      = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1, PKTBUFLEN, APPBUFLEN>(dt);
 
     /* call per iteration of the message handler */
     hclib::finish([=]() {

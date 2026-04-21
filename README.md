@@ -13,8 +13,8 @@ OpenSHMEM / MPI.
 | `ASAP-BFT/`  | Distributed Breadth-First Traversal (ASAP).                   |
 | `ASAP-CC/`   | Distributed Connected Components (ASAP).                      |
 | `ASAP-KD/`   | Distributed k-Core Decomposition (ASAP).                      |
-| `MCORE/`     | Distributed k-Core Decomposition (MPI).                       |
 | `ASAP-KC/`   | Distributed k-mer Counting (ASAP).                            |
+| `MCORE/`     | Distributed k-Core Decomposition (MPI).                       |
 | `gRMAT/`     | Graph R-MAT generator.                                        |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built

@@ -19,11 +19,6 @@
 #define PKTBUFLEN 32
 #endif
 
-/* 
- * APPBUFLEN=100000, PKTBUFLEN=32 are default values in ASAP.h class. 
- * No need to specify them in ASAP instantiation unless for default values 
- */
-
 template <typename uintV>
 struct CCPacket {
   uintV key;
@@ -118,7 +113,8 @@ public:
 
             /* Start the message handler */
             CCDATA* dt = new CCDATA{pnodes, pnxtid};
-            ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy>* commobj = new ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy>(dt);
+            ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>* commobj 
+                = new ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>(dt);
 
             /* call per iteration of the message handler */
             hclib::finish([=]() {

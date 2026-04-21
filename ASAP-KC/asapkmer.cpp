@@ -3,23 +3,14 @@
 #include <assert.h>
 #include <algorithm>
 #include <cstring>
-
+#include <mpi.h>
 #include <shmem.h>
 
-#ifdef PROFILE
-#define ENABLE_TRACE
-#endif
-
 #include "selector.h"
-
 #include "kccommon.hpp"
 #include "kcounter.h"
 #include "ska_sort.h"
-
 #include "ASAP.h"
-
-#include <mpi.h>
-
 
 template <typename OUTPUTT>
 void sortNacc_complex(std::vector<OUTPUTT> *vec, uint32_t &size) {
@@ -89,8 +80,8 @@ void kmercounter::run_kcount_complex() {
   // Build the struct that'll be the data argument for ASAP
   size_t appbufsize = APPBUFLEN + (2 * this->read_len);
   KMERDATA* dt = new KMERDATA{heavydbg};
-  ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, BIGKSIZE>* commobj = 
-    new ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, kpkt, kmer_t, BIGKSIZE>(dt, appbufsize);
+  ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, BIGKSIZE, APPBUFLEN, kpkt, kmer_t>* commobj = 
+    new ASAP<kpkt, kmer_t, KMERDATA, KMERPolicy, BIGKSIZE, APPBUFLEN, kpkt, kmer_t>(dt, appbufsize);
 
   // Phase 1: Generate the k-mers and send them to their destination processors
   starttime = MPI_Wtime();
@@ -134,8 +125,8 @@ void kmercounter::run_kcount_simple() {
   // Build the struct that'll be the data argument for ASAP
   size_t appbufsize = APPBUFLEN + (2 * this->read_len);
   sKMERDATA* dt = new sKMERDATA{kmervec};
-  ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, kmer_t, kmer_t>* commobj = 
-    new ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, kmer_t, kmer_t>(dt, appbufsize);
+  ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, PKTBUFLEN, APPBUFLEN, kmer_t, kmer_t>* commobj = 
+    new ASAP<kpkt, kmer_t, sKMERDATA, sKMERPolicy, PKTBUFLEN, APPBUFLEN, kmer_t, kmer_t>(dt, appbufsize);
 
   // Phase 1: Generate the k-mers and send them to their destination processors
   starttime = MPI_Wtime();
