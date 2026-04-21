@@ -11,12 +11,17 @@ Distributed k-mer counter built on the ASAP pattern. Reads fasta/q files, scatte
 - `utils/kccommon.{hpp,cpp}`
 - `utils/parser.hpp`
 - `utils/fqreader/fqreader.{hpp,cpp}`
+- `fq2txtmaker.sh`
 
 ## Dependencies
 
 - `../ASAP/` — `ASAP.h`, `ska_sort.h`.
 - hclib + bale\_actor, OpenSHMEM, MPI.
 - Does **not** use `graphIO/` or `lib/mxx/`.
+
+## Input
+
+Illumina paired-ended or single-ended FASTQ files. For simplicity of parallel I/O with FASTQ files, we preprocess the data and remove the header lines. To avoid confusion, we save these preprocessed files as .txt format (instead of the .fa/.fq). The user can run the `fq2txtmaker.sh` script to generate the header removed input files from a given an input FASTQ file.
 
 ## Build
 
