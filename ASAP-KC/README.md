@@ -17,7 +17,6 @@ Distributed k-mer counter built on the ASAP pattern. Reads fasta/q files, scatte
 
 - `../ASAP/` — `ASAP.h`, `ska_sort.h`.
 - hclib + bale\_actor, OpenSHMEM, MPI.
-- Does **not** use `graphIO/` or `lib/mxx/`.
 
 ## Input
 
@@ -25,22 +24,31 @@ Illumina paired-ended or single-ended FASTQ files. For simplicity of parallel I/
 
 ## Build
 
-From the repo root, source the environment once:
-
-```sh
-source ../oshem-slurm.sh
-```
-
-Then from this folder:
-
 ```sh
 make            # produces ./kmercount
 make clean
 ```
 
-## Run
+### Compile-time variables
+These are baked into the binary via `-D` flags in the `Makefile`. Override on the command line to rebuild with different values:
 
-See `utils/parser.hpp` for the full CLI. Typical invocation:
+| Variable    | Default  | Meaning                                            |
+|-------------|----------|----------------------------------------------------|
+| `KMERLEN`   | `31`     | k-mer length.                                      |
+| `PKTBUFLEN` | `32`     | Packet buffer length                               |
+| `APPBUFLEN` | `100000` | Application buffer length                          |
+
+
+### Runtime variables
+
+| Flag                | Required | Default | Meaning                                             |
+|---------------------|----------|---------|-----------------------------------------------------|
+| `-f, --file`        | yes      | —       | Input file (header-stripped `.txt`, see **Input**). |
+| `-r, --readlen`     | yes      | —       | Read length of each record in the input file.       |
+| `-c, --complex`     | no       | `0`     | `1` = use merge(), `0` = skip merge().              |
+| `-h, --help`        | no       | —       | Print usage and exit.                               |
+
+## Run
 
 ```sh
 srun -N <NODES> -n <RANKS> ./kmercount -f <reads.txt> -r <read_len> [-c <0|1>]
