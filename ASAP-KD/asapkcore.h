@@ -15,6 +15,19 @@
 #define CROSSOVER 40
 #endif
 
+#ifndef APPBUFLEN
+#define APPBUFLEN 100000
+#endif
+
+#ifndef PKTBUFLEN
+#define PKTBUFLEN 32
+#endif
+
+/*
+ * APPBUFLEN=100000, PKTBUFLEN=32 are default values in ASAP.h class.
+ * No need to specify them in ASAP instantiation unless for default values
+ */
+
 template <typename uintV>
 struct KCOREPacket {
   uintV key;    // destination vertex

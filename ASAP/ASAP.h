@@ -19,7 +19,6 @@ struct has_merge<Policy, std::void_t<
 template <typename Policy>
 inline constexpr bool has_merge_v = has_merge<Policy>::value;
 
-
 template <typename KCT, typename KT, typename DT, 
           typename Policy, typename MsgT = KCT, typename AppBufT = KCT,
           size_t PktBufLen = 32, size_t AppBufLen = 100000>
