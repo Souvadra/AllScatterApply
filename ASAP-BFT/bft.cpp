@@ -10,15 +10,15 @@
 #include "asapbft.h"
 #include "distgraph.h"
 
-#ifndef UINTV_WIDTH
-#define UINTV_WIDTH 32
+#ifndef BITWIDTH
+#define BITWIDTH 32
 #endif
-#if UINTV_WIDTH == 64
+#if BITWIDTH == 64
   using uintV = uint64_t;
-#elif UINTV_WIDTH == 32
+#elif BITWIDTH == 32
   using uintV = uint32_t;
 #else
-  #error "UINTV_WIDTH must be 32 or 64"
+  #error "BITWIDTH must be 32 or 64"
 #endif
 
 #define TIMER 1

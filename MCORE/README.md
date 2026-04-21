@@ -14,6 +14,19 @@ Distributed k-core decomposition using MPI collectives, BSP counterpart to `ASAP
 - `../ASAP/ska_sort.h`.
 - `../lib/mxx/` (via graphIO).
 
+### Compile-time variables
+Baked into the binary via `-D` flags in the `Makefile`. Override on the command line to rebuild with different values:
+
+| Variable      | Default  | Meaning                                               |
+|---------------|----------|-------------------------------------------------------|
+| `BITWIDTH`  | `32`     | Toggle to switch between 32/64-bit implementation       |
+
+### Runtime variables
+
+| Arg          | Required | Default | Meaning                          |
+|--------------|----------|---------|----------------------------------|
+| `<filename>` | yes      | —       | MatrixMarket graph input path.   |
+| `<kcore_threshold>`  | no       | `20000` | maximum k-core value user wants to decompose the graph with.  
 ## Build
 
 ```sh

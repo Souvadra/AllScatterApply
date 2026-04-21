@@ -25,7 +25,8 @@ Baked into the binary via `-D` flags in the `Makefile`. Override on the command 
 | Variable      | Default  | Meaning                                               |
 |---------------|----------|-------------------------------------------------------|
 | `PKTBUFLEN` | `32`     | ASAP Packet buffer length                               |
-| `APPBUFLEN` | `100000` | ASAP Application buffer length                          | 
+| `APPBUFLEN` | `100000` | ASAP Application buffer length                          |
+| `BITWIDTH`  | `32`     | Toggle to switch between 32/64-bit implementation       |
 ### Runtime variables
 
 | Arg          | Required | Default | Meaning                          |

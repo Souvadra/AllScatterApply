@@ -1,9 +1,9 @@
 CXX ?= CC
 
 # Compile-time configuration
-UINTV_WIDTH ?= 32
+BITWIDTH ?= 32
 
-MCORE_DEFS = -DUINTV_WIDTH=$(UINTV_WIDTH)
+MCORE_DEFS = -DBITWIDTH=$(BITWIDTH)
 
 CXXFLAGS = -std=c++17 -O3 -march=native $(MCORE_DEFS) -DNDEBUG
 
