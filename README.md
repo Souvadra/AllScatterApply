@@ -59,14 +59,9 @@ make                 # builds ASAP-BFT, ASAP-CC, ASAP-KD, ASAP-KC, MCORE
 make clean
 ```
 
-Or build a single kernel:
-
-```sh
-make -C ASAP-BFT
-make -C ASAP-KC
-```
+Or go inside each directory and follow the instructions in application specific `README.md` files.
 
 ## Run
 
-Each kernel folder's `README.md` documents its CLI. The graph kernels take a
-MatrixMarket path; ASAP-KC takes fasta/q input.
+Each application has it's own `README.md` that documents its compilation and execution information. The graph kernels take a
+MatrixMarket path; ASAP-KC takes header removed fastq input.
