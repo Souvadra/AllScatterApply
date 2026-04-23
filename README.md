@@ -16,7 +16,7 @@ Reference implementations of distributed-memory **All-Scatter-Apply** primitive 
 | `AUXBFT/`      | Distributed Breadth-First Traversal (MPI + auxiliary m2m).    |
 | `AUXCC/`       | Distributed Connected Components (MPI + auxiliary m2m).       |
 | `MCORE/`       | Distributed k-Core Decomposition (MPI).                       |
-| `GRMAT/`       | Two-step synthetic R-MAT graph pipeline .                     |
+| `GRMAT/`       | Two-step synthetic gRMAT graph pipeline .                     |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built
 independently.
