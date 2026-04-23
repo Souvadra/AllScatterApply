@@ -57,63 +57,63 @@ add_compile_options(-include cstdint)
 
 # Add subdirectories for the libraries
 # Add mxx library (header-only MPI utilities)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../lib/mxx mxx)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../lib/mxx mxx)
 
 # Add rmat library (R-MAT graph generator)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../lib/rmat rmat)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../lib/rmat rmat)
 
 # Create the main executable
-add_executable(grmat src/grmat.cpp)
+add_executable(grmat1 src/grmat.cpp)
 
 # Link libraries to the executable
-target_link_libraries(grmat 
+target_link_libraries(grmat1
     mxx           # MPI utilities
     rmat          # R-MAT graph generator
     ${MPI_CXX_LIBRARIES}
 )
 
 # Set include directories
-target_include_directories(grmat PRIVATE 
+target_include_directories(grmat1 PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${MPI_CXX_INCLUDE_PATH}
 )
 
 # Set compile features
-target_compile_features(grmat PRIVATE cxx_std_17)
+target_compile_features(grmat1 PRIVATE cxx_std_17)
 
 # Add MPI compile flags if needed
 if(MPI_CXX_COMPILE_FLAGS)
-    set_target_properties(grmat PROPERTIES
+    set_target_properties(grmat1 PROPERTIES
         COMPILE_FLAGS "${MPI_CXX_COMPILE_FLAGS}")
 endif()
 
 # Add MPI link flags if needed
 if(MPI_CXX_LINK_FLAGS)
-    set_target_properties(grmat PROPERTIES
+    set_target_properties(grmat1 PROPERTIES
         LINK_FLAGS "${MPI_CXX_LINK_FLAGS}")
 endif()
 
 # Enable threading support
 find_package(Threads REQUIRED)
-target_link_libraries(grmat Threads::Threads)
+target_link_libraries(grmat1 Threads::Threads)
 
 # Compiler-specific flags
 if(NOT MSVC)
     # Enable pthread
-    target_compile_options(grmat PRIVATE -pthread)
-    
+    target_compile_options(grmat1 PRIVATE -pthread)
+
     # Enable warnings
-    target_compile_options(grmat PRIVATE -Wall -Wextra -Wpedantic)
-    
+    target_compile_options(grmat1 PRIVATE -Wall -Wextra -Wpedantic)
+
     # Enable native optimizations
     include(CheckCXXCompilerFlag)
     check_cxx_compiler_flag("-march=native" HAS_MARCH_NATIVE)
     if(HAS_MARCH_NATIVE)
-        target_compile_options(grmat PRIVATE -march=native)
+        target_compile_options(grmat1 PRIVATE -march=native)
     endif()
-    
+
     # Enable debug info
-    target_compile_options(grmat PRIVATE -g)
+    target_compile_options(grmat1 PRIVATE -g)
 endif()
 
 # Optional: Set build type if not specified
@@ -134,7 +134,7 @@ endif()
 
 # Add custom target to recompile only grmat.cpp (fast compilation)
 add_custom_target(fast
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target grmat --parallel
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target grmat1 --parallel
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/grmat.cpp
     COMMENT "Fast recompilation of grmat.cpp only..."
     VERBATIM
@@ -142,8 +142,8 @@ add_custom_target(fast
 
 # Add custom target to run with default parameters
 add_custom_target(run-default
-    COMMAND mpirun -np ${NP} ${CMAKE_BINARY_DIR}/grmat 20 4 16 0.57 0.19 0.19 3636192443 9 65536 s20cc4.mtx 1
-    COMMENT "Run grmat with default R-MAT parameters (use -DNP=<number> to set processor count, default=24)"
+    COMMAND mpirun -np ${NP} ${CMAKE_BINARY_DIR}/grmat1 20 4 16 0.57 0.19 0.19 3636192443 9 65536 s20cc4.mtx 1
+    COMMENT "Run grmat1 with default R-MAT parameters (use -DNP=<number> to set processor count, default=24)"
     VERBATIM
 )
 

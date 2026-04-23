@@ -9,6 +9,9 @@ MCORE/mcore
 *.o
 *.a
 
+# Graphs
+*.mtx
+
 # Editor/IDE
 .vscode/
 *.swp

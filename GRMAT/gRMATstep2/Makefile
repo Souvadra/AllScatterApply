@@ -10,7 +10,7 @@ CLEAN_CXXFLAGS = -std=c++17 -O3 -march=native -DNDEBUG $(CLEAN_DEFS)
 LIBS = -lmpi
 
 
-ROOT    = ..
+ROOT    = ../..
 MXX     = -I$(ROOT)/lib/mxx/include -I$(ROOT)/lib/mxx/ext
 GRAPHIO = -I$(ROOT)/auxGraphIO
 
@@ -19,10 +19,10 @@ INCLUDE = $(MXX) $(GRAPHIO) $(ASAP) -I.
 GRAPHIO_SRC = $(ROOT)/auxGraphIO/distgraph.cpp $(ROOT)/auxGraphIO/distreader.cpp
 
 .PHONY: all clean
-all: cleansmalls
+all: grmat2
 
-cleansmalls: cleansmalls.cpp $(GRAPHIO_SRC)
+grmat2: cleansmalls.cpp $(GRAPHIO_SRC)
 	$(CXX) $(CLEAN_CXXFLAGS) $(INCLUDE) $^ -o $@ $(LIBS)
 
 clean:
-	rm -f cleansmalls *.o
+	rm -f grmat2 *.o
