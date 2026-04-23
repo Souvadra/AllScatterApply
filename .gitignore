@@ -4,6 +4,8 @@ ASAP-CC/cc
 ASAP-KD/kcore
 ASAP-KC/kmercount
 MCORE/mcore
+AUXBFT/auxbft
+AUXCC/auxcc
 
 # Object files
 *.o
