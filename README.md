@@ -6,14 +6,15 @@ Reference implementations of distributed-memory **All-Scatter-Apply** primitive 
 
 | Folder       | Contents                                                      |
 |--------------|---------------------------------------------------------------|
-| `ASAP/`      | Core `ASAP<...>` template and `ska_sort` header.              |
-| `graphIO/`   | Parallel MatrixMarket reader + `Graph<>` CSR.                 |
-| `ASAP-BFT/`  | Distributed Breadth-First Traversal (ASAP).                   |
-| `ASAP-CC/`   | Distributed Connected Components (ASAP).                      |
-| `ASAP-KD/`   | Distributed k-Core Decomposition (ASAP).                      |
-| `ASAP-KC/`   | Distributed k-mer Counting (ASAP).                            |
-| `MCORE/`     | Distributed k-Core Decomposition (MPI).                       |
-| `gRMAT/`     | Graph R-MAT generator.                                        |
+| `ASAP/`       | Core `ASAP<...>` template and `ska_sort` header.              |
+| `graphIO/`    | Parallel MatrixMarket reader + `Graph<>` CSR.                 |
+| `ASAP-BFT/`   | Distributed Breadth-First Traversal (ASAP).                   |
+| `ASAP-CC/`    | Distributed Connected Components (ASAP).                      |
+| `ASAP-KD/`    | Distributed k-Core Decomposition (ASAP).                      |
+| `ASAP-KC/`    | Distributed k-mer Counting (ASAP).                            |
+| `MCORE/`      | Distributed k-Core Decomposition (MPI).                       |
+| `gRMAT/`      | Graph R-MAT generator.                                        |
+| `CLEANSMALLS/`| Remove sub-threshold connected components from a graph        |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built
 independently.
