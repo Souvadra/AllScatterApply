@@ -4,17 +4,19 @@ Reference implementations of distributed-memory **All-Scatter-Apply** primitive 
 
 ## Layout
 
-| Folder       | Contents                                                      |
-|--------------|---------------------------------------------------------------|
-| `ASAP/`       | Core `ASAP<...>` template and `ska_sort` header.              |
-| `graphIO/`    | Parallel MatrixMarket reader + `Graph<>` CSR.                 |
-| `ASAP-BFT/`   | Distributed Breadth-First Traversal (ASAP).                   |
-| `ASAP-CC/`    | Distributed Connected Components (ASAP).                      |
-| `ASAP-KD/`    | Distributed k-Core Decomposition (ASAP).                      |
-| `ASAP-KC/`    | Distributed k-mer Counting (ASAP).                            |
-| `MCORE/`      | Distributed k-Core Decomposition (MPI).                       |
-| `gRMAT/`      | Graph R-MAT generator.                                        |
-| `CLEANSMALLS/`| Remove sub-threshold connected components from a graph        |
+| Folder         | Contents                                                      |
+|----------------|---------------------------------------------------------------|
+| `ASAP/`        | Core `ASAP<...>` template and `ska_sort` header.              |
+| `graphIO/`     | Parallel MatrixMarket reader + `Graph<>` CSR (for ASAP).      |
+| `auxGraphIO/`  | Parallel MatrixMarket reader + auxiliary m2m data structure.  |
+| `ASAP-BFT/`    | Distributed Breadth-First Traversal (ASAP).                   |
+| `ASAP-CC/`     | Distributed Connected Components (ASAP).                      |
+| `ASAP-KD/`     | Distributed k-Core Decomposition (ASAP).                      |
+| `ASAP-KC/`     | Distributed k-mer Counting (ASAP).                            |
+| `AUXBFT/`      | Distributed Breadth-First Traversal (MPI + auxiliary m2m).    |
+| `AUXCC/`       | Distributed Connected Components (MPI + auxiliary m2m).       |
+| `MCORE/`       | Distributed k-Core Decomposition (MPI).                       |
+| `GRMAT/`       | Two-step synthetic R-MAT graph pipeline .                     |
 
 Each kernel folder has its own `Makefile` and `README.md` and can be built
 independently.
