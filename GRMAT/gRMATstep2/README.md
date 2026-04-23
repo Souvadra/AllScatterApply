@@ -1,11 +1,16 @@
 # gRMAT Step 2 — Remove Small Connected Components
 
 Post-processing pass for graphs produced by [gRMATstep1](../gRMATstep1/). 
-Reads the input graph, runs a distributed BFT (`DistBFT::run()`) to label connected components, and then:
+Reads the input graph, runs a distributed BFT (`DistBFT::run()`) to label connected components, and then produces two output files (where `<stem>` is the input filename with its extension stripped):
 
-1. Writes per-component sizes to `cc_size_<input filename>.mtx`.
-2. Writes a filtered graph to `filtered_<input filename>.mtx` with all
-   components smaller than `CCTHRESH` removed.
+1. **`cc_size_<stem>.txt`** — plain text report of per-component sizes. Not a
+   graph, hence `.txt`. Layout:
+    - Line 1: total number of connected components.
+    - Each subsequent line: `<ccid> <size>`, sorted by `size` descending.
+2. **`filtered_<stem>.mtx`** — MatrixMarket style graph with every component smaller
+   than `CCTHRESH` removed. Same format as the step‑1 output:
+    - Line 1: `|V| |V| |E|` of the filtered graph.
+    - Each subsequent line: one edge `src dst` (1-indexed).
 
 ## Contents
 
@@ -36,8 +41,8 @@ line to rebuild with different values:
 | Variable      | Default  | Meaning                                                 |
 |---------------|----------|---------------------------------------------------------|
 | `CCTHRESH`    | `50`     | Size threshold; components with fewer vertices are dropped. |
-| `OUTPUT`      | `1`      | Emit `cc_size_<input>.mtx` when set.                    |
-| `REMOVESMALL` | `1`      | Emit `filtered_<input>.mtx` when set.                   |
+| `OUTPUT`      | `1`      | Emit `cc_size_<stem>.txt` when set.                     |
+| `REMOVESMALL` | `1`      | Emit `filtered_<stem>.mtx` when set.                    |
 
 Example: `make CCTHRESH=100`
 

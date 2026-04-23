@@ -229,7 +229,10 @@ void OutputCC<uintV, tuple_type>:: output_cc_result(std::string filename, uintV 
 
     /* outputs */
     MPI_File file;
-    std::string full_filename = "cc_size_" + filename;
+    std::string stem = filename;
+    auto dot = stem.find_last_of('.');
+    if (dot != std::string::npos) stem = stem.substr(0, dot);
+    std::string full_filename = "cc_size_" + stem + ".txt";
     MPI_File_open(MPI_COMM_WORLD, full_filename.c_str(), MPI_MODE_CREATE | MPI_MODE_WRONLY, MPI_INFO_NULL, &file);
 
     size_t local_size = local_data.size();

@@ -26,10 +26,10 @@ Run the pipeline on 4 nodes × 96 ranks:
 
 ```sh
 # Generate a ~2^24-vertex R-MAT graph with 2^4 = 16 connected components
-srun -N 4 -n 96 gRMATstep1/build/grmat1 24 4 16 0.57 0.19 0.19 3636192443 9 65536 rmat_graph.mtx 1
+srun -N 4 -n 96 gRMATstep1/build/grmat1 24 4 16 0.57 0.19 0.19 3636192443 9 65536 graph.mtx 1
 
 # Drop components smaller than CCTHRESH (= 50)
-srun -N 4 -n 96 gRMATstep2/grmat2 rmat_graph.mtx
+srun -N 4 -n 96 gRMATstep2/grmat2 graph.mtx
 # Produces: cc_size_rmat_graph.mtx, filtered_rmat_graph.mtx
 ```
 
