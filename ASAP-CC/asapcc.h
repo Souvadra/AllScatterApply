@@ -19,6 +19,14 @@
 #define PKTBUFLEN 32
 #endif
 
+// BUFFER_MODE controls the send strategy:
+//   2 = application buffer + packet buffer (default)
+//   1 = packet buffer only
+//   0 = direct actor put (no buffering)
+#ifndef BUFFER_MODE
+#define BUFFER_MODE 2
+#endif
+
 template <typename uintV>
 struct CCPacket {
   uintV key;
@@ -56,6 +64,9 @@ class ASAPCC {
         (*pnxtccid)[index] = ccid;
       }
     };
+
+    // Convenience alias for the ASAP type used throughout iterCC
+    using ASAPType = ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>;
 
 private:
     Graph<uintV, std::pair<uintV, uintV>>& G;
@@ -104,8 +115,6 @@ public:
         bool global_change = true;
         bool change = true;
 
-        
-        
         /* Starting the main while loop for each round of communication */
         while(global_change){
             /* Assume nothing will happen this round of communication */
@@ -113,33 +122,58 @@ public:
 
             /* Start the message handler */
             CCDATA* dt = new CCDATA{pnodes, pnxtid};
-            ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>* commobj 
-                = new ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>(dt);
+            ASAPType* commobj = new ASAPType(dt);
 
             /* call per iteration of the message handler */
             hclib::finish([=]() {
-                size_t pkts_in_buffer = 0;
 
                 commobj->selectr->start();
+
+#if BUFFER_MODE == 2
+                // Mode 2: application buffer + packet buffer
+                size_t pkts_in_buffer = 0;
+#endif
+
                 for (size_t i = 0; i < pid->size(); i++) {
                     uintV curr_ccid = (*pid)[i];
-                    uintV prv_ccid = (*pprvid)[i];
+                    uintV prv_ccid  = (*pprvid)[i];
                     if (prv_ccid != curr_ccid) {
                         for (size_t j = (*poffsets)[i]; j < (*poffsets)[i+1]; j++) {
                             CCPacket<uintV> pkt{(*pedges)[j], curr_ccid};
+
+#if BUFFER_MODE == 2
+                            // Stage into the application buffer; flush when full
                             (*commobj->appbuf)[pkts_in_buffer++] = pkt;
                             if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
                                 commobj->EmptyAppBuffer(pkts_in_buffer);
                             }
+
+#elif BUFFER_MODE == 1
+                            // Stage directly into the per-PE packet buffer
+                            commobj->Add2PktBuffer(pkt);
+
+#else
+                            // Direct actor put — build a one-item msgpkt and send immediately
+                            {
+                                int owner = CCPolicy::owner_pe(pkt.key);
+                                typename ASAPType::msgpkt direct_pkt;
+                                direct_pkt.keys[0] = pkt;
+                                direct_pkt.size    = 1;
+                                commobj->selectr->send(PUT, direct_pkt, owner);
+                            }
+#endif
                         }
                     }
                 }
 
-                /* Make sure to process the remaining elements */
+#if BUFFER_MODE == 2
+                /* Flush any remaining entries in the application buffer */
                 commobj->EmptyAppBuffer(pkts_in_buffer);
+#endif
+                /* Flush any remaining entries in the packet buffer and signal done */
                 commobj->EmptyPkt();
             });
-            delete commobj;            
+            delete commobj;
 
             /* prv_ccid now has the values of ccid */
             for(size_t i = 0; i < ccid.size(); i++) {
@@ -151,9 +185,7 @@ public:
             MPI_Allreduce(&change, &global_change, 1, MPI_C_BOOL, MPI_LOR, G.comm);
         }
         return iter;
-
     }
-
 };
 
 #endif
