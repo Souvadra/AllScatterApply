@@ -18,6 +18,16 @@
 #define PKTBUFLEN 32
 #endif
 
+/*
+  2: application buffer + packet buffer
+  1: packet buffer only
+  0: no buffer
+*/
+
+#ifndef BUFFER_MODE
+#define BUFFER_MODE 2
+#endif
+
 template <typename uintV>
 struct BFTPacket {
   uintV key;
@@ -26,7 +36,6 @@ struct BFTPacket {
 };
 
 /*************************  MAIN CLASS  *****************************/
-/* TODO: current implementation cannot exceed UINT32_MAX nodes */
 template <typename uintV>
 class ASAPBFT {
     static constexpr uintV uintVmax = std::numeric_limits<uintV>::max();
@@ -65,6 +74,8 @@ class ASAPBFT {
         }
       }
     };
+
+    using ASAPType = ASAP<BFTPacket<uintV>, uintV, BFTDATA, BFTPolicy, PKTBUFLEN, APPBUFLEN>;
 
 private:
     Graph<uintV, std::pair<uintV, uintV>>& G;
@@ -130,36 +141,57 @@ public:
 
             /* Start the message handler */
             BFTDATA* dt = new BFTDATA{pnodes, pnxtid, pnxtlvl};
-            ASAP<BFTPacket<uintV>, uintV, BFTDATA, BFTPolicy, PKTBUFLEN, APPBUFLEN>* commobj 
-                = new ASAP<BFTPacket<uintV>, uintV, BFTDATA, BFTPolicy, PKTBUFLEN, APPBUFLEN>(dt);
+            ASAPType* commobj = new ASAPType(dt);
 
             /* call per iteration of the message handler */
             hclib::finish([=]() {
-                size_t pkts_in_buffer = 0;
 
                 commobj->selectr->start();
+
+#if BUFFER_MODE == 2
+                size_t pkts_in_buffer = 0;
+#endif
+
                 for (size_t i = 0; i < pid->size(); i++) {
                     uintV curr_BFTid = (*pid)[i];
-                    uintV prv_BFTid = (*pprvid)[i];
+                    uintV prv_BFTid  = (*pprvid)[i];
                     if (prv_BFTid != curr_BFTid) {
                         uintV currlvl = (*plvl)[i];
                         for (size_t j = (*poffsets)[i]; j < (*poffsets)[i+1]; j++) {
                             BFTPacket<uintV> pkt{(*pedges)[j], curr_BFTid, currlvl};
+
+#if BUFFER_MODE == 2
                             (*commobj->appbuf)[pkts_in_buffer++] = pkt;
                             if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
                                 commobj->EmptyAppBuffer(pkts_in_buffer);
                             }
+
+#elif BUFFER_MODE == 1
+                            commobj->Add2PktBuffer(pkt);
+
+#else
+                            {
+                                int owner = BFTPolicy::owner_pe(pkt.key);
+                                typename ASAPType::msgpkt direct_pkt;
+                                direct_pkt.keys[0] = pkt;
+                                direct_pkt.size    = 1;
+                                commobj->selectr->send(PUT, direct_pkt, owner);
+                            }
+#endif
                         }
                     }
                 }
 
-                /* Make sure to process the remaining elements */
+#if BUFFER_MODE == 2
+                /* Flush any remaining entries in the application buffer */
                 commobj->EmptyAppBuffer(pkts_in_buffer);
+#endif
+                /* Flush any remaining entries in the packet buffer and signal done */
                 commobj->EmptyPkt();
             });
 
             /* delete the message handler */
-            delete commobj;            
+            delete commobj;
 
             /* prv_BFTid now has the values of BFTid */
             for(size_t i = 0; i < BFTid.size(); i++) {
@@ -172,9 +204,7 @@ public:
             MPI_Allreduce(&change, &global_change, 1, MPI_C_BOOL, MPI_LOR, G.comm);
         }
         return iter;
-
     }
-
 };
 
 #endif

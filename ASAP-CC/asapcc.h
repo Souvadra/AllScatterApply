@@ -19,10 +19,12 @@
 #define PKTBUFLEN 32
 #endif
 
-// BUFFER_MODE controls the send strategy:
-//   2 = application buffer + packet buffer (default)
-//   1 = packet buffer only
-//   0 = direct actor put (no buffering)
+/*
+  2: application buffer + packet buffer
+  1: packet buffer only
+  0: no buffer
+*/
+
 #ifndef BUFFER_MODE
 #define BUFFER_MODE 2
 #endif
@@ -65,7 +67,6 @@ class ASAPCC {
       }
     };
 
-    // Convenience alias for the ASAP type used throughout iterCC
     using ASAPType = ASAP<CCPacket<uintV>, uintV, CCDATA, CCPolicy, PKTBUFLEN, APPBUFLEN>;
 
 private:
@@ -129,8 +130,7 @@ public:
 
                 commobj->selectr->start();
 
-#if BUFFER_MODE == 2
-                // Mode 2: application buffer + packet buffer
+#if BUFFER_MODE == 2 
                 size_t pkts_in_buffer = 0;
 #endif
 
@@ -142,18 +142,15 @@ public:
                             CCPacket<uintV> pkt{(*pedges)[j], curr_ccid};
 
 #if BUFFER_MODE == 2
-                            // Stage into the application buffer; flush when full
                             (*commobj->appbuf)[pkts_in_buffer++] = pkt;
                             if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
                                 commobj->EmptyAppBuffer(pkts_in_buffer);
                             }
 
 #elif BUFFER_MODE == 1
-                            // Stage directly into the per-PE packet buffer
                             commobj->Add2PktBuffer(pkt);
 
 #else
-                            // Direct actor put — build a one-item msgpkt and send immediately
                             {
                                 int owner = CCPolicy::owner_pe(pkt.key);
                                 typename ASAPType::msgpkt direct_pkt;
