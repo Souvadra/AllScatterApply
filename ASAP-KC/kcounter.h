@@ -88,6 +88,9 @@ public:
 
   void get_kmers(std::vector<kmer_t> *sendbuf, const uint8_t* read, int readlen, uint64_t &kmers_in_buffer);
   void read_till_buf_max(uint64_t &read_idx, std::vector<kmer_t> *sendbuf, bool &done_parsing, uint64_t &kmers_in_buffer);
+  
+  template <typename KmerHandler>
+  void read_and_emit(uint64_t& read_idx, bool& done_parsing, KmerHandler&& on_kmer);
 
   uint64_t get_global_distinct_kmers(uint32_t size);
   uint64_t get_global_total_kmers(uint32_t size);

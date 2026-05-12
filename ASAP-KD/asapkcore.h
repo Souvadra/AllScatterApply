@@ -1,6 +1,6 @@
 #ifndef ASAPkcore_H
 #define ASAPkcore_H
-#include <mpi.h> //for verbose
+#include <mpi.h> 
 #include <vector>
 #include <fstream>
 #include "distgraph.h"
@@ -22,6 +22,17 @@
 #ifndef PKTBUFLEN
 #define PKTBUFLEN 32
 #endif
+
+/*
+  2: application buffer + packet buffer
+  1: packet buffer only
+  0: no buffer
+*/
+
+#ifndef BUFFER_MODE
+#define BUFFER_MODE 2
+#endif
+
 
 template <typename uintV>
 struct KCOREPacket {
@@ -71,7 +82,6 @@ public:
 };
 
 /*************************  MAIN CLASS  *****************************/
-/* TODO: current implementation cannot exceed UINT32_MAX nodes */
 template <typename uintV>
 class ASAPkcore {
   static constexpr uintV uintVmax = std::numeric_limits<uintV>::max();
@@ -212,16 +222,20 @@ public:
     return count;
   }
 
-  void tinyhistvec_once(std::vector<tinyhist<uintV>>* phistv, std::vector<uint8_t> *pcorechanged) {
+  void tinyhistvec_once(std::vector<tinyhist<uintV>>* phistv, std::vector<uint8_t>* pcorechanged) {
+    using ASAPType = ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2, PKTBUFLEN, APPBUFLEN>;
+
     KCOREDATA2* dt = new KCOREDATA2{pnodes, pedges, poffsets, pest, phistv};
-    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2, PKTBUFLEN, APPBUFLEN>* commobj 
-      = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA2, KCOREPolicy2, PKTBUFLEN, APPBUFLEN>(dt);  
+    ASAPType* commobj = new ASAPType(dt);
 
-    /* call per iteration of the message handler */
     hclib::finish([=]() {
-      size_t pkts_in_buffer = 0;
-      
+
       commobj->selectr->start();
+
+#if BUFFER_MODE == 2
+      size_t pkts_in_buffer = 0;
+#endif
+
       for (size_t i = 0; i < pnodes->size(); i++) {
         uintV src = (*pnodes)[i];
         if ((*pcorechanged)[i] != 1) continue;
@@ -229,32 +243,53 @@ public:
           if ((*pcore)[i] >= (*pest)[j]) continue;
           uintV dst = (*pedges)[j];
           KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
+
+#if BUFFER_MODE == 2
           (*commobj->appbuf)[pkts_in_buffer++] = pkt;
           if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
             commobj->EmptyAppBuffer(pkts_in_buffer);
           }
+
+#elif BUFFER_MODE == 1
+          commobj->Add2PktBuffer(pkt);
+
+#else
+          {
+            int owner = KCOREPolicy2::owner_pe(pkt.key);
+            typename ASAPType::msgpkt direct_pkt;
+            direct_pkt.keys[0] = pkt;
+            direct_pkt.size    = 1;
+            commobj->selectr->send(PUT, direct_pkt, owner);
+          }
+#endif
         }
       }
 
-      /* Make sure to process the remaining elements */
+#if BUFFER_MODE == 2
+      /* Flush any remaining entries in the application buffer */
       commobj->EmptyAppBuffer(pkts_in_buffer);
+#endif
+      /* Flush any remaining entries in the packet buffer and signal done */
       commobj->EmptyPkt();
     });
 
-    /* delete the message handler */
     delete commobj;
   }
 
-  void normalvec_once(std::vector<uint8_t> *pcorechanged) {
+  void normalvec_once(std::vector<uint8_t>* pcorechanged) {
+    using ASAPType = ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1, PKTBUFLEN, APPBUFLEN>;
+
     KCOREDATA1* dt = new KCOREDATA1{pnodes, pedges, poffsets, pest};
-    ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1, PKTBUFLEN, APPBUFLEN>* commobj 
-      = new ASAP<KCOREPacket<uintV>, uintV, KCOREDATA1, KCOREPolicy1, PKTBUFLEN, APPBUFLEN>(dt);
+    ASAPType* commobj = new ASAPType(dt);
 
-    /* call per iteration of the message handler */
     hclib::finish([=]() {
-      size_t pkts_in_buffer = 0;
 
       commobj->selectr->start();
+
+#if BUFFER_MODE == 2
+      size_t pkts_in_buffer = 0;
+#endif
+
       for (size_t i = 0; i < pnodes->size(); i++) {
         uintV src = (*pnodes)[i];
         if ((*pcorechanged)[i] != 1) continue;
@@ -262,21 +297,40 @@ public:
           if ((*pcore)[i] >= (*pest)[j]) continue;
           uintV dst = (*pedges)[j];
           KCOREPacket<uintV> pkt{dst, (*pcore)[i], src};
+
+#if BUFFER_MODE == 2
           (*commobj->appbuf)[pkts_in_buffer++] = pkt;
           if (__builtin_expect(pkts_in_buffer == APPBUFLEN, 0)) {
             commobj->EmptyAppBuffer(pkts_in_buffer);
           }
+
+#elif BUFFER_MODE == 1
+          commobj->Add2PktBuffer(pkt);
+
+#else
+          {
+            int owner = KCOREPolicy1::owner_pe(pkt.key);
+            typename ASAPType::msgpkt direct_pkt;
+            direct_pkt.keys[0] = pkt;
+            direct_pkt.size    = 1;
+            commobj->selectr->send(PUT, direct_pkt, owner);
+          }
+#endif
         }
       }
 
-      /* Make sure to process the remaining elements */
+#if BUFFER_MODE == 2
+      /* Flush any remaining entries in the application buffer */
       commobj->EmptyAppBuffer(pkts_in_buffer);
+#endif
+      /* Flush any remaining entries in the packet buffer and signal done */
       commobj->EmptyPkt();
     });
 
-    /* delete the message handler */
     delete commobj;
   }
+
+
 
   int iterKCORE() {
     /* vector of tiny histograms that'll give me my final kcore counts */
@@ -297,9 +351,6 @@ public:
     int iter = 0;
     bool global_change = true;
     bool change = true;
-
-    double total_comm_time = 0.0;
-    double total_mem_time = 0.0;
 
     bool first_hist = true;
 

@@ -1,6 +1,6 @@
 #ifndef DISTBFT_H
 #define DISTBFT_H
-#include <mpi.h> //for verbose
+#include <mpi.h>
 #include <vector>
 #include <fstream>
 #include "distgraph.h"

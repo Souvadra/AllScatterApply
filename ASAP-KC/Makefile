@@ -24,10 +24,20 @@ INCLUDE = $(ASAP) $(KMER)
 KMER_SRC = kmercount.cpp kcounter_funcs.cpp asapkmer.cpp utils/kccommon.cpp utils/fqreader/fqreader.cpp
 
 .PHONY: all clean
-all: kmercount
 
-kmercount: $(KMER_SRC)
-	$(CXX) $(CXXFLAGS) $(INCLUDE) $^ -o $@ $(LIBS)
+all: kmercount_both kmercount_pkt kmercount_none
+
+# application buffer + packet buffer
+kmercount_both: $(KMER_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=2 $(INCLUDE) $^ -o $@ $(LIBS)
+
+# packet buffer only
+kmercount_pkt: $(KMER_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=1 $(INCLUDE) $^ -o $@ $(LIBS)
+
+# direct actor put (no buffering)
+kmercount_none: $(KMER_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=0 $(INCLUDE) $^ -o $@ $(LIBS)
 
 clean:
-	rm -f kmercount *.o
+	rm -f kmercount_both kmercount_pkt kmercount_none *.o

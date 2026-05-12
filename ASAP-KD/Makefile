@@ -26,10 +26,17 @@ INCLUDE = $(MXX) $(GRAPHIO) $(ASAP) -I.
 GRAPHIO_SRC = $(ROOT)/graphIO/distgraph.cpp $(ROOT)/graphIO/distreader.cpp
 
 .PHONY: all clean
-all: kcore
 
-kcore: kcore.cpp $(GRAPHIO_SRC)
-	$(CXX) $(CXXFLAGS) $(INCLUDE) $^ -o $@ $(LIBS)
+all: kcore_both kcore_pkt kcore_none
+
+kcore_both: kcore.cpp $(GRAPHIO_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=2 $(INCLUDE) $^ -o $@ $(LIBS)
+
+kcore_pkt: kcore.cpp $(GRAPHIO_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=1 $(INCLUDE) $^ -o $@ $(LIBS)
+
+kcore_none: kcore.cpp $(GRAPHIO_SRC)
+	$(CXX) $(CXXFLAGS) -DBUFFER_MODE=0 $(INCLUDE) $^ -o $@ $(LIBS)
 
 clean:
-	rm -f kcore *.o
+	rm -f kcore_both kcore_pkt kcore_none *.o

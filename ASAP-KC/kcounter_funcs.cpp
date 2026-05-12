@@ -110,6 +110,51 @@ void kmercounter::read_till_buf_max(uint64_t &read_idx,
   }
 }
 
+/*
+ * Parse the read_vector and put the kmers into scratch
+ * then execute on_kmer function for kmers within each read
+ */
+template <typename KmerHandler>
+void read_and_emit(uint64_t& read_idx, bool& done_parsing,
+                    KmerHandler&& on_kmer) {
+  char* rd = rchunk + read_idx;
+  std::vector<uint8_t> base_vec(this->read_len);
+  std::vector<kmer_t> scratch(this->read_len);  // reuse every read
+
+
+  int i, left_idx;
+
+  while (true) {
+    left_idx = 0;
+
+    for (i = 0; i < this->read_len; i++) {
+      base_vec[i] = char2base(rd[i]);
+
+      if (__builtin_expect(base_vec[i] == 0xFF, 0)) {
+        size_t n = 0;
+        get_kmers(&scratch, &base_vec[left_idx], i - left_idx, n);
+        for (size_t k = 0; k < n; k++) on_kmer(scratch[k]);
+        left_idx = i + 1;
+      }
+      if (__builtin_expect(base_vec[i] == 0xF0, 0)) break; // 'M' detected
+    }
+
+    if (left_idx < this->read_len - 1) {
+      size_t n = 0;
+      get_kmers(&scratch, &base_vec[left_idx], i - left_idx, n);
+      for (size_t k = 0; k < n; k++) on_kmer(scratch[k]);
+    }
+
+    read_idx += this->read_len + 1;
+    if (rchunk[read_idx] != '\0') {
+      rd = rchunk + read_idx;
+    } else {
+      done_parsing = true;
+      break;
+    }
+  }
+}
+
 uint64_t kmercounter::get_global_distinct_kmers(uint32_t size) {
   uint64_t local = size;
   uint64_t global = 0;
