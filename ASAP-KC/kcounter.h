@@ -90,7 +90,43 @@ public:
   void read_till_buf_max(uint64_t &read_idx, std::vector<kmer_t> *sendbuf, bool &done_parsing, uint64_t &kmers_in_buffer);
   
   template <typename KmerHandler>
-  void read_and_emit(uint64_t& read_idx, bool& done_parsing, KmerHandler&& on_kmer);
+  void read_and_emit(uint64_t& read_idx, bool& done_parsing, KmerHandler&& on_kmer) {
+    char* rd = rchunk + read_idx;
+    std::vector<uint8_t> base_vec(this->read_len);
+    std::vector<kmer_t> scratch(this->read_len);
+
+    int i, left_idx;
+
+    while (true) {
+      left_idx = 0;
+
+      for (i = 0; i < this->read_len; i++) {
+        base_vec[i] = char2base(rd[i]);
+
+        if (__builtin_expect(base_vec[i] == 0xFF, 0)) {
+          size_t n = 0;
+          get_kmers(&scratch, &base_vec[left_idx], i - left_idx, n);
+          for (size_t k = 0; k < n; k++) on_kmer(scratch[k]);
+          left_idx = i + 1;
+        }
+        if (__builtin_expect(base_vec[i] == 0xF0, 0)) break;
+      }
+
+      if (left_idx < this->read_len - 1) {
+        size_t n = 0;
+        get_kmers(&scratch, &base_vec[left_idx], i - left_idx, n);
+        for (size_t k = 0; k < n; k++) on_kmer(scratch[k]);
+      }
+
+      read_idx += this->read_len + 1;
+      if (rchunk[read_idx] != '\0') {
+        rd = rchunk + read_idx;
+      } else {
+        done_parsing = true;
+        break;
+      }
+    }
+  }
 
   uint64_t get_global_distinct_kmers(uint32_t size);
   uint64_t get_global_total_kmers(uint32_t size);
